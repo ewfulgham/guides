@@ -14,13 +14,6 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css">
-<script>
-  // Apply the saved theme before first paint (dark is the default).
-  try {
-    var s = JSON.parse(localStorage.getItem('oot-remake-100-v1') || '{}');
-    if (s.settings && s.settings.theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
-  } catch (e) {}
-</script>
 </head>
 <body>
 <header class="topbar" id="topbar">
@@ -33,9 +26,6 @@
       <span class="overall-num" data-progress-pct="overall">0%</span>
       <span class="overall-bar"><span data-progress-bar="overall"></span></span>
     </div>
-    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch to light mode">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-sun" d="M12 4V2m0 20v-2m8-8h2M2 12h2m13.66-5.66 1.41-1.41M4.93 19.07l1.41-1.41m0-11.32L4.93 4.93m14.14 14.14-1.41-1.41M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z"/><path class="i-moon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
-    </button>
   </div>
   <div class="topbar-row search-row">
     <label class="search" for="searchInput">

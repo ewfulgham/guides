@@ -3,7 +3,7 @@
   'use strict';
 
   var STORE_KEY = 'oot-remake-100-v1';
-  var DEFAULT_SETTINGS = { theme: 'dark', spoilers: false, age: 'all', area: '', remaining: false, tab: 'home' };
+  var DEFAULT_SETTINGS = { spoilers: false, age: 'all', area: '', remaining: false, tab: 'home' };
 
   var DATA = null;
   var byId = {};          // id -> entry or chapter
@@ -392,7 +392,6 @@
     return '<div class="view-head"><h1><span aria-hidden="true">ℹ️</span>Info, backup &amp; sources</h1></div>' +
 
       '<section class="card"><h2>Settings</h2>' +
-      '<div class="setting"><span>Light mode</span><label class="switch"><input type="checkbox" id="setLight"' + (state.settings.theme === 'light' ? ' checked' : '') + '><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span><span class="visually-hidden">Light mode</span></label></div>' +
       '<div class="setting"><span>Always show solutions<br><span class="muted small">Otherwise boss & puzzle solutions stay blurred until tapped.</span></span><label class="switch"><input type="checkbox" id="setSpoilers"' + (state.settings.spoilers ? ' checked' : '') + '><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span><span class="visually-hidden">Always show solutions</span></label></div>' +
       '</section>' +
 
@@ -446,8 +445,6 @@
     toast('Restored ' + known.length + ' ticked items.');
   }
   function wireInfo() {
-    var setLight = $('#setLight');
-    if (setLight) setLight.addEventListener('change', function () { setTheme(setLight.checked ? 'light' : 'dark'); });
     var setSp = $('#setSpoilers');
     if (setSp) setSp.addEventListener('change', function () {
       state.settings.spoilers = setSp.checked; saveState(); applySpoilerSetting();
@@ -624,14 +621,6 @@
     var t = $('.tab[data-tab="' + tab + '"]');
     if (t && t.scrollIntoView) t.scrollIntoView({ inline: 'center', block: 'nearest' });
   }
-  function setTheme(theme) {
-    state.settings.theme = theme; saveState();
-    document.documentElement.setAttribute('data-theme', theme);
-    var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'light' ? '#ece4cd' : '#0f2018');
-    $('#themeBtn').setAttribute('aria-label', theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
-    var sl = $('#setLight'); if (sl) sl.checked = theme === 'light';
-  }
 
   // ---------- events ----------
   function wire() {
@@ -667,7 +656,6 @@
     }, true);
 
     $('#brandBtn').addEventListener('click', function () { setTab('home'); });
-    $('#themeBtn').addEventListener('click', function () { setTheme(state.settings.theme === 'light' ? 'dark' : 'light'); });
 
     var input = $('#searchInput'), timer;
     input.addEventListener('input', function () {
@@ -697,7 +685,7 @@
 
   // ---------- boot ----------
   function boot() {
-    setTheme(state.settings.theme === 'light' ? 'light' : 'dark');
+    delete state.settings.theme; // light mode was removed; forget any old saved choice
     if (!storageOK) $('#storageBanner').hidden = false;
     var dataReady;
     window.OOT.ready = new Promise(function (res) { dataReady = res; });
