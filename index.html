@@ -58,6 +58,13 @@
     .block h2 { margin: 0; font-size: 1.3rem; }
     .block p { margin: 0; color: var(--muted); flex: 1; }
     .block .go { font-weight: 700; color: var(--block-color, var(--accent)); }
+    /* Progress line under each block (read from the guide's own saved summary). */
+    .grid li { display: flex; flex-direction: column; gap: 0.5rem; }
+    .grid li .block { flex: 1; height: auto; }
+    .progress { display: flex; align-items: center; gap: 0.7rem; padding: 0 0.3rem; color: var(--muted); font-size: 0.95rem; }
+    .progress .bar { flex: 1; height: 8px; border-radius: 99px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+    .progress .bar span { display: block; height: 100%; background: var(--block-color, var(--accent)); border-radius: inherit; }
+    .progress b { color: var(--block-color, var(--accent)); font-variant-numeric: tabular-nums; }
     @media (prefers-reduced-motion: reduce) { .block { transition: none; } .block:hover { transform: none; } }
   </style>
 </head>
@@ -77,9 +84,22 @@
         blurb: "100% checklist and walkthrough for the Nintendo Switch 2 remake. Works offline.",
         href: "/oot-guide/",
         icon: "oot-guide/icon-192.png",
+        summaryKey: "oot-remake-100-summary", // where the guide saves { done, total, pct }
         color: "#e2bd4f"
       }
     ];
+
+    // A guide's saved progress summary on this device, or null if there is none yet.
+    function readSummary(key) {
+      if (!key) return null;
+      try {
+        const s = JSON.parse(localStorage.getItem(key) || "null");
+        const ok = s && Number.isInteger(s.done) && Number.isInteger(s.total) && s.total > 0;
+        return ok ? { done: s.done, total: s.total, pct: Math.max(0, Math.min(100, Math.round(s.pct))) } : null;
+      } catch (e) {
+        return null; // storage blocked or unreadable: just show no progress line
+      }
+    }
 
     const list = document.getElementById("guides");
     GUIDES.forEach(function (g) {
@@ -100,6 +120,28 @@
       go.textContent = "Open guide →";
       a.append(img, h2, p, go);
       li.append(a);
+      const sum = readSummary(g.summaryKey);
+      if (sum) {
+        const row = document.createElement("div");
+        row.className = "progress";
+        row.style.setProperty("--block-color", g.color);
+        const bar = document.createElement("span");
+        bar.className = "bar";
+        bar.setAttribute("role", "progressbar");
+        bar.setAttribute("aria-valuenow", String(sum.pct));
+        bar.setAttribute("aria-valuemin", "0");
+        bar.setAttribute("aria-valuemax", "100");
+        bar.setAttribute("aria-label", g.title + " progress");
+        const fill = document.createElement("span");
+        fill.style.width = sum.pct + "%";
+        bar.append(fill);
+        const label = document.createElement("span");
+        const strong = document.createElement("b");
+        strong.textContent = sum.pct + "%";
+        label.append(strong, " · " + sum.done + " of " + sum.total);
+        row.append(bar, label);
+        li.append(row);
+      }
       list.append(li);
     });
   </script>

@@ -1,0 +1,21 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "oot": {
+          "items": {
+            "$item": {
+              ".validate": "newData.hasChildren(['v', 't']) && $item.matches(/^[a-z0-9-]+$/)",
+              "v": { ".validate": "newData.isNumber() && (newData.val() === 0 || newData.val() === 1)" },
+              "t": { ".validate": "newData.isNumber()" },
+              "$other": { ".validate": false }
+            }
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

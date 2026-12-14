@@ -19,13 +19,14 @@
 
   // ---------- storage (always wrapped: Private Browsing / blocked storage can throw) ----------
   function loadState() {
-    var s = { checked: {}, open: {}, revealed: {}, settings: Object.assign({}, DEFAULT_SETTINGS) };
+    var s = { checked: {}, stamps: {}, open: {}, revealed: {}, settings: Object.assign({}, DEFAULT_SETTINGS) };
     try {
       var raw = localStorage.getItem(STORE_KEY);
       if (raw) {
         var p = JSON.parse(raw);
         if (p && typeof p === 'object') {
           if (p.checked && typeof p.checked === 'object') s.checked = p.checked;
+          if (p.stamps && typeof p.stamps === 'object') s.stamps = p.stamps;
           if (p.open && typeof p.open === 'object') s.open = p.open;
           if (p.settings && typeof p.settings === 'object') Object.assign(s.settings, p.settings);
         }
@@ -35,7 +36,7 @@
   }
   function saveState() {
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, checked: state.checked, open: state.open, settings: state.settings }));
+      localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, checked: state.checked, stamps: state.stamps, open: state.open, settings: state.settings }));
       storageOK = true;
     } catch (e) {
       storageOK = false;
@@ -265,7 +266,7 @@
   }
   function finishRender() {
     updateProgress();
-    if (state.settings.tab === 'info' && !query.trim()) wireInfo();
+    if (state.settings.tab === 'info' && !query.trim()) { wireInfo(); if (window.OOTSync) OOTSync.card($('#syncCard')); }
   }
 
   function renderHome() {
@@ -395,8 +396,10 @@
       '<div class="setting"><span>Always show solutions<br><span class="muted small">Otherwise boss & puzzle solutions stay blurred until tapped.</span></span><label class="switch"><input type="checkbox" id="setSpoilers"' + (state.settings.spoilers ? ' checked' : '') + '><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span><span class="visually-hidden">Always show solutions</span></label></div>' +
       '</section>' +
 
+      '<section class="card" id="syncCard"><h2>Sync between devices</h2><p class="muted small">Sync isn\'t available here.</p></section>' +
+
       '<section class="card"><h2>Backup your progress</h2>' +
-      '<p class="muted small">Progress is saved on this device only (' + t.done + ' of ' + t.total + ' ticked). Export a file now and then, especially before clearing Safari data.</p>' +
+      '<p class="muted small">Progress is saved on this device (' + t.done + ' of ' + t.total + ' ticked), and to your account when sync is on. Export a file now and then, especially before clearing Safari data.</p>' +
       '<div class="btn-row"><button type="button" class="btn primary" id="exportBtn">Export file</button>' +
       '<label class="btn" for="importFile">Import file</label><input type="file" id="importFile" accept="application/json,.json" class="visually-hidden"></div>' +
       '<details class="more"><summary>Copy / paste backup instead</summary>' +
@@ -434,9 +437,10 @@
   function applyBackup(obj) {
     if (!obj || obj.app !== 'oot-remake-100' || !Array.isArray(obj.checked)) throw new Error('Not a backup from this app.');
     var known = obj.checked.filter(function (id) { return typeof id === 'string' && byId[id]; });
-    var next = {};
-    known.forEach(function (id) { next[id] = 1; });
+    var next = {}, touched = Object.keys(state.checked);
+    known.forEach(function (id) { next[id] = 1; touched.push(id); });
     state.checked = next;
+    stamp(touched);
     saveState();
     render();
     toast('Restored ' + known.length + ' ticked items.');
@@ -481,7 +485,7 @@
     $('#resetAll').addEventListener('click', function () {
       if (!confirm('Untick everything? Export a backup first if you might want it back.')) return;
       if (!confirm('Really reset all progress?')) return;
-      state.checked = {}; saveState(); render(); toast('Progress reset.');
+      var was = Object.keys(state.checked); state.checked = {}; stamp(was); saveState(); render(); toast('Progress reset.');
     });
   }
   function exportFile() {
@@ -561,19 +565,55 @@
     });
     var o = get('overall');
     $('#overallPill').setAttribute('aria-label', 'Overall ' + pct(o.done, o.total) + '% complete, ' + o.done + ' of ' + o.total);
+    // Short summary for the guides home page (same site, so it can read this).
+    try { localStorage.setItem('oot-remake-100-summary', JSON.stringify({ done: o.done, total: o.total, pct: pct(o.done, o.total) })); } catch (e) { /* storage blocked: home page just shows nothing */ }
   }
+
+  // ---------- sync bridge (sync.js reads and writes ticks through this) ----------
+  function stamp(ids) {
+    var now = window.OOTSync ? OOTSync.now() : Date.now();
+    ids.forEach(function (id) { state.stamps[id] = now; });
+    if (window.OOTSync) OOTSync.changed(ids);
+  }
+  window.OOT = {
+    // Every item this device knows about: { id: { v: 1 or 0, t: last change time } }.
+    items: function () {
+      var out = {};
+      Object.keys(state.checked).concat(Object.keys(state.stamps)).forEach(function (id) {
+        if (byId[id]) out[id] = { v: state.checked[id] ? 1 : 0, t: state.stamps[id] || 0 };
+      });
+      return out;
+    },
+    // Newer changes from another device. Unknown ids are ignored.
+    apply: function (changes) {
+      var ids = Object.keys(changes).filter(function (id) { return byId[id]; });
+      if (!ids.length) return;
+      ids.forEach(function (id) {
+        if (changes[id].v) state.checked[id] = 1; else delete state.checked[id];
+        state.stamps[id] = changes[id].t;
+      });
+      saveState();
+      ids.forEach(refreshItem);
+      updateProgress();
+    },
+    ready: null
+  };
 
   function toggle(id) {
     if (state.checked[id]) delete state.checked[id]; else state.checked[id] = 1;
+    stamp([id]);
     saveState();
+    refreshItem(id);
+    updateProgress();
+    if (isChecked(id) && navigator.vibrate) { try { navigator.vibrate(8); } catch (err) {} }
+  }
+  function refreshItem(id) {
     var on = isChecked(id), e = byId[id];
     $all('[data-toggle="' + cssEsc(id) + '"]').forEach(function (b) {
       b.setAttribute('aria-checked', String(on));
       b.setAttribute('aria-label', (on ? 'Done: ' : 'Mark done: ') + (e ? e.name : id));
     });
     $all('.entry[data-id="' + cssEsc(id) + '"]').forEach(function (r) { r.classList.toggle('done', on); });
-    updateProgress();
-    if (on && navigator.vibrate) { try { navigator.vibrate(8); } catch (err) {} }
   }
   function cssEsc(s) { return window.CSS && CSS.escape ? CSS.escape(s) : String(s).replace(/"/g, '\\"'); }
 
@@ -659,6 +699,8 @@
   function boot() {
     setTheme(state.settings.theme === 'light' ? 'light' : 'dark');
     if (!storageOK) $('#storageBanner').hidden = false;
+    var dataReady;
+    window.OOT.ready = new Promise(function (res) { dataReady = res; });
     fetch('data.json', { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .catch(function () { return caches && caches.match ? caches.match('data.json').then(function (r) { if (!r) throw new Error('offline'); return r.json(); }) : Promise.reject(); })
@@ -668,6 +710,7 @@
         buildAreaSelect();
         wire();
         render();
+        dataReady();
         var at = document.querySelector('.tab[aria-current="page"]');
         if (at && at.scrollIntoView) at.scrollIntoView({ inline: 'center', block: 'nearest' });
       })
