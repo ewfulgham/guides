@@ -1,6 +1,6 @@
 /* Offline support: cache the app shell + data, serve from cache, refresh in the background.
    Bump CACHE when you change any file so phones pick up the new version. */
-var CACHE = 'oot100-v1';
+var CACHE = 'oot100-v2';
 var ASSETS = [
   './',
   'index.html',
