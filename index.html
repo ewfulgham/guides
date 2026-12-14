@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Game Guides</title>
+  <meta name="description" content="Game guides and 100% trackers.">
+  <meta name="theme-color" content="#18191a">
+  <link rel="icon" type="image/png" href="oot-icon.png">
+  <style>
+    /* One page, no build step. To add a guide, add one entry to GUIDES below. */
+    :root {
+      --bg: #18191a;
+      --card: #222325;
+      --line: rgba(240, 238, 228, 0.22);
+      --text: #f1efe6;
+      --muted: #c4c4c0;
+      --accent: #f4d35e;
+      --focus: #f4d35e;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 18px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    main { max-width: 900px; margin: 0 auto; padding: 2.5rem 1.2rem 4rem; }
+    h1 { font-size: 2.2rem; margin: 0 0 0.3rem; }
+    .intro { color: var(--muted); margin: 0 0 2rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+      gap: 1rem;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    /* Each block is one big link: tap anywhere on it. */
+    .block {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      height: 100%;
+      padding: 1.2rem;
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      color: inherit;
+      text-decoration: none;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .block:hover { border-color: var(--block-color, var(--accent)); transform: translateY(-2px); }
+    .block:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    .block img { width: 64px; height: 64px; border-radius: 14px; }
+    .block h2 { margin: 0; font-size: 1.3rem; }
+    .block p { margin: 0; color: var(--muted); flex: 1; }
+    .block .go { font-weight: 700; color: var(--block-color, var(--accent)); }
+    @media (prefers-reduced-motion: reduce) { .block { transition: none; } .block:hover { transform: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Game Guides</h1>
+    <p class="intro">Pick a guide. Each one saves your progress in this browser.</p>
+    <ul class="grid" id="guides"></ul>
+    <noscript><p><a href="/oot-guide/">Ocarina of Time Remake: 100% tracker</a></p></noscript>
+  </main>
+
+  <script>
+    // The guide list. Each entry becomes one block. href is where the guide lives.
+    const GUIDES = [
+      {
+        title: "Ocarina of Time Remake",
+        blurb: "100% checklist and walkthrough for the Nintendo Switch 2 remake. Works offline.",
+        href: "/oot-guide/",
+        icon: "oot-icon.png",
+        color: "#e2bd4f"
+      }
+    ];
+
+    const list = document.getElementById("guides");
+    GUIDES.forEach(function (g) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.className = "block";
+      a.href = g.href;
+      a.style.setProperty("--block-color", g.color);
+      const img = document.createElement("img");
+      img.src = g.icon;
+      img.alt = "";
+      const h2 = document.createElement("h2");
+      h2.textContent = g.title;
+      const p = document.createElement("p");
+      p.textContent = g.blurb;
+      const go = document.createElement("span");
+      go.className = "go";
+      go.textContent = "Open guide →";
+      a.append(img, h2, p, go);
+      li.append(a);
+      list.append(li);
+    });
+  </script>
+</body>
+</html>
