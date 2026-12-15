@@ -30,11 +30,14 @@
     Object.keys(remote).forEach(function (id) {
       var r = remote[id], l = local[id];
       if (!r || typeof r.t !== 'number') return;
-      if (!l || r.t > l.t) { if (!l || l.v !== r.v || l.t !== r.t) fromRemote[id] = { v: r.v ? 1 : 0, t: r.t }; }
+      // Same time on both sides (e.g. ticks from before sync existed, both 0): ticked wins,
+      // so the two devices end up agreeing instead of each keeping its own.
+      var tieTicked = l && r.t === l.t && r.v && !l.v;
+      if (!l || r.t > l.t || tieTicked) { if (!l || l.v !== r.v || l.t !== r.t) fromRemote[id] = { v: r.v ? 1 : 0, t: r.t }; }
     });
     Object.keys(local).forEach(function (id) {
       var r = remote[id], l = local[id];
-      if (!r || l.t > r.t) toRemote[id] = { v: l.v, t: l.t };
+      if (!r || l.t > r.t || (l.t === r.t && l.v && !r.v)) toRemote[id] = { v: l.v, t: l.t };
     });
     OOT.apply(fromRemote);
     if (Object.keys(toRemote).length && itemsRef) itemsRef.update(toRemote).catch(fail);
@@ -104,9 +107,7 @@
       var items = OOT.items(), up = {};
       ids.forEach(function (id) { if (items[id]) up[id] = items[id]; });
       if (Object.keys(up).length) itemsRef.update(up).catch(fail);
-    },
-    // Draw the sync part of the menu into another element (the menu's #menuSync is used by default).
-    card: function (el) { cardEl = el; draw(); }
+    }
   };
   cardEl = document.getElementById('menuSync');
   draw();

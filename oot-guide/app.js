@@ -6,13 +6,14 @@
   var DEFAULT_SETTINGS = { spoilers: false, age: 'all', area: '', remaining: false, tab: 'home' };
 
   var DATA = null;
-  var byId = {};          // id -> entry or chapter
+  var byId = Object.create(null); // id -> entry or chapter (no inherited keys, so "constructor" isn't an item)
   var primaryCat = {};    // id -> category id where it's defined
   var catIds = {};        // catId -> [ids] counted toward progress
   var groupIds = {};      // groupId -> [ids]
   var chapterIds = {};    // chapterId -> collect ids (counted ones)
   var allIds = [];        // unique counted ids (overall %)
   var storageOK = true;
+  var unreadableSave = false; // saved progress was there but couldn't be read (a copy is kept)
   var query = '';
 
   var state = loadState();
@@ -20,18 +21,23 @@
   // ---------- storage (always wrapped: Private Browsing / blocked storage can throw) ----------
   function loadState() {
     var s = { checked: {}, stamps: {}, open: {}, revealed: {}, settings: Object.assign({}, DEFAULT_SETTINGS) };
+    var raw = null;
+    try { raw = localStorage.getItem(STORE_KEY); } catch (e) { storageOK = false; return s; }
+    if (!raw) return s;
     try {
-      var raw = localStorage.getItem(STORE_KEY);
-      if (raw) {
-        var p = JSON.parse(raw);
-        if (p && typeof p === 'object') {
-          if (p.checked && typeof p.checked === 'object') s.checked = p.checked;
-          if (p.stamps && typeof p.stamps === 'object') s.stamps = p.stamps;
-          if (p.open && typeof p.open === 'object') s.open = p.open;
-          if (p.settings && typeof p.settings === 'object') Object.assign(s.settings, p.settings);
-        }
+      var p = JSON.parse(raw);
+      if (p && typeof p === 'object') {
+        if (p.checked && typeof p.checked === 'object') s.checked = p.checked;
+        if (p.stamps && typeof p.stamps === 'object') s.stamps = p.stamps;
+        if (p.open && typeof p.open === 'object') s.open = p.open;
+        if (p.settings && typeof p.settings === 'object') Object.assign(s.settings, p.settings);
       }
-    } catch (e) { storageOK = false; }
+    } catch (e) {
+      // Unreadable: keep a copy instead of letting the next save overwrite it, and say so.
+      unreadableSave = true;
+      console.warn('OoT: saved progress could not be read, so this started fresh. A copy was kept as ' + STORE_KEY + '-unreadable.', e);
+      try { localStorage.setItem(STORE_KEY + '-unreadable', raw); } catch (e2) { console.warn('OoT: could not keep a copy of the unreadable progress', e2); }
+    }
     return s;
   }
   function saveState() {
@@ -42,7 +48,7 @@
       storageOK = false;
     }
     var b = document.getElementById('storageBanner');
-    if (b) b.hidden = storageOK;
+    if (b) b.hidden = storageOK && !unreadableSave;
   }
 
   // ---------- helpers ----------
@@ -698,7 +704,10 @@
   // ---------- boot ----------
   function boot() {
     delete state.settings.theme; // light mode was removed; forget any old saved choice
-    if (!storageOK) $('#storageBanner').hidden = false;
+    if (unreadableSave) {
+      $('#storageBanner').textContent = 'Your saved progress couldn\'t be read, so the guide started fresh. A copy was kept in this browser. If you sync, sign in from the ☰ menu to get your ticks back.';
+    }
+    if (!storageOK || unreadableSave) $('#storageBanner').hidden = false;
     var dataReady;
     window.OOT.ready = new Promise(function (res) { dataReady = res; });
     fetch('data.json', { cache: 'no-cache' })

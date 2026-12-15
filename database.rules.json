@@ -2,50 +2,58 @@
   "rules": {
     "users": {
       "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid",
+        ".read": "auth != null && auth.uid === $uid && auth.token.email === 'ewfulgham@gmail.com' && auth.token.email_verified === true",
+        ".write": "auth != null && auth.uid === $uid && auth.token.email === 'ewfulgham@gmail.com' && auth.token.email_verified === true",
         "oot": {
           "items": {
             "$item": {
-              ".validate": "newData.hasChildren(['v', 't']) && $item.matches(/^[a-z0-9-]+$/)",
+              ".validate": "newData.hasChildren(['v', 't']) && $item.matches(/^[a-z0-9-]{1,60}$/)",
               "v": {
                 ".validate": "newData.isNumber() && (newData.val() === 0 || newData.val() === 1)"
               },
               "t": {
-                ".validate": "newData.isNumber()"
+                ".validate": "newData.isNumber() && newData.val() <= now + 86400000"
               },
               "$other": {
                 ".validate": false
               }
-            }
+            },
+            ".validate": "newData.hasChildren()"
+          },
+          ".validate": "newData.hasChildren()",
+          "$other": {
+            ".validate": false
           }
         },
         "courses": {
           "$course": {
-            ".validate": "$course === 'javascript' || $course === 'python'",
+            ".validate": "newData.hasChildren() && ($course === 'javascript' || $course === 'python')",
             "lessons": {
               "$lesson": {
-                ".validate": "$lesson.matches(/^[0-9]+_[0-9]+$/) && newData.hasChildren(['v', 't'])",
+                ".validate": "$lesson.matches(/^[0-9]{1,2}_[0-9]{1,2}$/) && newData.hasChildren(['v', 't'])",
                 "v": {
                   ".validate": "newData.isString() && newData.val().length <= 200000"
                 },
                 "t": {
-                  ".validate": "newData.isNumber()"
+                  ".validate": "newData.isNumber() && newData.val() <= now + 86400000"
                 },
                 "$other": {
                   ".validate": false
                 }
-              }
+              },
+              ".validate": "newData.hasChildren()"
             },
             "done": {
               "$lesson": {
-                ".validate": "$lesson.matches(/^[0-9]+_[0-9]+$/) && newData.isString() && newData.val().length <= 40"
-              }
+                ".validate": "$lesson.matches(/^[0-9]{1,2}_[0-9]{1,2}$/) && newData.isString() && newData.val().length <= 40"
+              },
+              ".validate": "newData.hasChildren()"
             },
             "badges": {
               "$unit": {
-                ".validate": "$unit.matches(/^[0-9]+$/) && newData.isString() && newData.val().length <= 40"
-              }
+                ".validate": "$unit.matches(/^[0-9]{1,2}$/) && newData.isString() && newData.val().length <= 40"
+              },
+              ".validate": "newData.hasChildren()"
             },
             "meta": {
               ".validate": "newData.hasChildren(['v', 't'])",
@@ -53,7 +61,7 @@
                 ".validate": "newData.isString() && newData.val().length <= 50000"
               },
               "t": {
-                ".validate": "newData.isNumber()"
+                ".validate": "newData.isNumber() && newData.val() <= now + 86400000"
               },
               "$other": {
                 ".validate": false
@@ -62,8 +70,10 @@
             "$other": {
               ".validate": false
             }
-          }
+          },
+          ".validate": "newData.hasChildren()"
         },
+        ".validate": "newData.hasChildren()",
         "$other": {
           ".validate": false
         }

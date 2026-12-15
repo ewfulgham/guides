@@ -1,6 +1,6 @@
-/* Offline support: cache the app shell + data, serve from cache, refresh in the background.
+/* Offline support: cache the app shell + data so the guide opens without a connection.
    Bump CACHE when you change any file so phones pick up the new version. */
-var CACHE = 'oot100-v8';
+var CACHE = 'oot100-v9';
 var ASSETS = [
   './',
   'index.html',
@@ -33,26 +33,57 @@ self.addEventListener('activate', function (event) {
   );
 });
 
-// Stale-while-revalidate for same-origin GETs: instant from cache, update cache from network when possible.
+// Same-origin GETs only. Two strategies:
+// - The page, data.json and the app's own code: network first, so an update shows on the
+//   next launch and app.js and data.json always come from the same release. Falls back to
+//   the saved copy when offline, or when the network takes over 3 seconds.
+// - vendor/ and images (they never change): saved copy first, network if missing.
+var NETWORK_WAIT_MS = 3000;
 self.addEventListener('fetch', function (event) {
   var req = event.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // let source links etc. go straight to the network
+  var staticFile = /\/vendor\/|\.png$/.test(url.pathname);
 
-  event.respondWith(
-    caches.open(CACHE).then(function (cache) {
-      return cache.match(req, { ignoreSearch: true }).then(function (cached) {
-        var network = fetch(req).then(function (res) {
-          if (res && res.ok) cache.put(req, res.clone());
-          return res;
-        }).catch(function () {
-          // Offline navigation fallback
-          if (req.mode === 'navigate') return cache.match('index.html');
-          return cached;
-        });
-        return cached || network;
+  event.respondWith(caches.open(CACHE).then(function (cache) {
+    function fromCache() {
+      return cache.match(req, { ignoreSearch: true }).then(function (hit) {
+        if (hit) return hit;
+        if (req.mode === 'navigate') return cache.match('index.html'); // offline navigation fallback
+        return undefined;
       });
-    })
-  );
+    }
+    function fromNetwork() {
+      return fetch(req).then(function (res) {
+        if (res && res.ok) cache.put(req, res.clone());
+        return res;
+      });
+    }
+    if (staticFile) {
+      return fromCache().then(function (hit) { return hit || fromNetwork(); });
+    }
+    return new Promise(function (resolve, reject) {
+      var settled = false;
+      function useCache() {
+        if (settled) return;
+        fromCache().then(function (hit) {
+          if (settled) return;
+          if (hit) { settled = true; resolve(hit); }
+        });
+      }
+      var timer = setTimeout(useCache, NETWORK_WAIT_MS);
+      fromNetwork().then(function (res) {
+        clearTimeout(timer);
+        if (!settled) { settled = true; resolve(res); }
+      }, function (err) {
+        clearTimeout(timer);
+        fromCache().then(function (hit) {
+          if (settled) return;
+          settled = true;
+          if (hit) resolve(hit); else reject(err);
+        });
+      });
+    });
+  }));
 });
