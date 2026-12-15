@@ -8,13 +8,65 @@
           "items": {
             "$item": {
               ".validate": "newData.hasChildren(['v', 't']) && $item.matches(/^[a-z0-9-]+$/)",
-              "v": { ".validate": "newData.isNumber() && (newData.val() === 0 || newData.val() === 1)" },
-              "t": { ".validate": "newData.isNumber()" },
-              "$other": { ".validate": false }
+              "v": {
+                ".validate": "newData.isNumber() && (newData.val() === 0 || newData.val() === 1)"
+              },
+              "t": {
+                ".validate": "newData.isNumber()"
+              },
+              "$other": {
+                ".validate": false
+              }
             }
           }
         },
-        "$other": { ".validate": false }
+        "courses": {
+          "$course": {
+            ".validate": "$course === 'javascript' || $course === 'python'",
+            "lessons": {
+              "$lesson": {
+                ".validate": "$lesson.matches(/^[0-9]+_[0-9]+$/) && newData.hasChildren(['v', 't'])",
+                "v": {
+                  ".validate": "newData.isString() && newData.val().length <= 200000"
+                },
+                "t": {
+                  ".validate": "newData.isNumber()"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            },
+            "done": {
+              "$lesson": {
+                ".validate": "$lesson.matches(/^[0-9]+_[0-9]+$/) && newData.isString() && newData.val().length <= 40"
+              }
+            },
+            "badges": {
+              "$unit": {
+                ".validate": "$unit.matches(/^[0-9]+$/) && newData.isString() && newData.val().length <= 40"
+              }
+            },
+            "meta": {
+              ".validate": "newData.hasChildren(['v', 't'])",
+              "v": {
+                ".validate": "newData.isString() && newData.val().length <= 50000"
+              },
+              "t": {
+                ".validate": "newData.isNumber()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     }
   }
