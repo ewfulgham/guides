@@ -74,19 +74,20 @@
     });
   }
 
+  // The sync part of the ☰ menu.
   function draw() {
     if (!cardEl || !document.body.contains(cardEl)) return;
-    var h = '<h2>Sync between devices</h2>';
+    var h;
     if (!user) {
-      h += '<p class="muted small">Sign in with Google to keep your ticks the same on every device. Without signing in, progress stays on this device only.</p>' +
-        '<div class="btn-row"><button type="button" class="btn primary" id="syncIn">Sign in with Google</button></div>';
+      h = '<button type="button" class="menu-item" id="syncIn">Sign in to sync</button>' +
+        '<p class="sync-note">Keeps your ticks the same on every device.</p>';
     } else {
       var when = lastSync ? new Date(lastSync).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
-      h += '<p class="small">Syncing as <b>' + esc(user.email || user.displayName || 'your Google account') + '</b>.</p>' +
-        '<p class="muted small">' + (online ? 'Online' + (when ? ', last synced ' + when : '') + '.' : 'Offline: changes will sync when you\'re back online.') + '</p>' +
-        '<div class="btn-row"><button type="button" class="btn" id="syncOut">Sign out</button></div>';
+      h = '<p class="sync-note">Syncing as <b>' + esc(user.email || user.displayName || 'your Google account') + '</b>. ' +
+        (online ? 'Online' + (when ? ', last synced ' + when : '') + '.' : 'Offline: changes will sync when you\'re back online.') + '</p>' +
+        '<button type="button" class="menu-item" id="syncOut">Sign out</button>';
     }
-    if (status) h += '<p class="small" role="alert">' + esc(status) + '</p>';
+    if (status) h += '<p class="sync-note sync-error" role="alert">' + esc(status) + '</p>';
     cardEl.innerHTML = h;
     var b = cardEl.querySelector('#syncIn'); if (b) b.addEventListener('click', signIn);
     b = cardEl.querySelector('#syncOut'); if (b) b.addEventListener('click', function () { auth.signOut(); });
@@ -104,7 +105,9 @@
       ids.forEach(function (id) { if (items[id]) up[id] = items[id]; });
       if (Object.keys(up).length) itemsRef.update(up).catch(fail);
     },
-    // Called by app.js whenever the Info tab is drawn.
+    // Draw the sync part of the menu into another element (the menu's #menuSync is used by default).
     card: function (el) { cardEl = el; draw(); }
   };
+  cardEl = document.getElementById('menuSync');
+  draw();
 })();

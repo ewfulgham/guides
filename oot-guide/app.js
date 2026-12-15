@@ -266,7 +266,7 @@
   }
   function finishRender() {
     updateProgress();
-    if (state.settings.tab === 'info' && !query.trim()) { wireInfo(); if (window.OOTSync) OOTSync.card($('#syncCard')); }
+    if (state.settings.tab === 'info' && !query.trim()) wireInfo();
   }
 
   function renderHome() {
@@ -395,12 +395,8 @@
       '<div class="setting"><span>Always show solutions<br><span class="muted small">Otherwise boss & puzzle solutions stay blurred until tapped.</span></span><label class="switch"><input type="checkbox" id="setSpoilers"' + (state.settings.spoilers ? ' checked' : '') + '><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span><span class="visually-hidden">Always show solutions</span></label></div>' +
       '</section>' +
 
-      '<section class="card" id="syncCard"><h2>Sync between devices</h2><p class="muted small">Sync isn\'t available here.</p></section>' +
-
       '<section class="card"><h2>Backup your progress</h2>' +
-      '<p class="muted small">Progress is saved on this device (' + t.done + ' of ' + t.total + ' ticked), and to your account when sync is on. Export a file now and then, especially before clearing Safari data.</p>' +
-      '<div class="btn-row"><button type="button" class="btn primary" id="exportBtn">Export file</button>' +
-      '<label class="btn" for="importFile">Import file</label><input type="file" id="importFile" accept="application/json,.json" class="visually-hidden"></div>' +
+      '<p class="muted small">Progress is saved on this device (' + t.done + ' of ' + t.total + ' ticked), and to your account when sync is on. Export a file from the ☰ menu now and then, especially before clearing Safari data. Sign in to sync from the same menu.</p>' +
       '<details class="more"><summary>Copy / paste backup instead</summary>' +
       '<p class="small muted">Useful if file downloads don\'t work in Home Screen mode.</p>' +
       '<textarea id="backupText" spellcheck="false" aria-label="Backup text"></textarea>' +
@@ -449,20 +445,6 @@
     if (setSp) setSp.addEventListener('change', function () {
       state.settings.spoilers = setSp.checked; saveState(); applySpoilerSetting();
     });
-    $('#exportBtn').addEventListener('click', exportFile);
-    $('#importFile').addEventListener('change', function (ev) {
-      var f = ev.target.files && ev.target.files[0]; if (!f) return;
-      var r = new FileReader();
-      r.onload = function () {
-        try {
-          var obj = JSON.parse(r.result);
-          if (!confirm('Replace your current progress with this backup?')) return;
-          applyBackup(obj);
-        } catch (e) { alert('Could not import: ' + e.message); }
-      };
-      r.readAsText(f);
-      ev.target.value = '';
-    });
     $('#copyBackup').addEventListener('click', function () {
       var txt = JSON.stringify(backupObject());
       var ta = $('#backupText'); ta.value = txt; ta.select();
@@ -483,6 +465,36 @@
       if (!confirm('Untick everything? Export a backup first if you might want it back.')) return;
       if (!confirm('Really reset all progress?')) return;
       var was = Object.keys(state.checked); state.checked = {}; stamp(was); saveState(); render(); toast('Progress reset.');
+    });
+  }
+  // ---------- menu: Export, Import and sync (sync.js fills #menuSync) ----------
+  function wireMenu() {
+    var btn = $('#menuBtn'), panel = $('#menuPanel');
+    function setMenu(open) { panel.hidden = !open; btn.setAttribute('aria-expanded', String(open)); }
+    btn.addEventListener('click', function () { setMenu(panel.hidden); });
+    // Close after a button, on Escape, and on a click anywhere else.
+    // (Not on "Import": that label opens the file picker.)
+    panel.addEventListener('click', function (e) { if (e.target.closest('button')) setMenu(false); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !panel.hidden) { setMenu(false); btn.focus(); }
+    });
+    document.addEventListener('click', function (e) {
+      if (!panel.contains(e.target) && !btn.contains(e.target)) setMenu(false);
+    });
+    $('#exportBtn').addEventListener('click', exportFile);
+    $('#importFile').addEventListener('change', function (ev) {
+      var f = ev.target.files && ev.target.files[0]; if (!f) return;
+      setMenu(false);
+      var r = new FileReader();
+      r.onload = function () {
+        try {
+          var obj = JSON.parse(r.result);
+          if (!confirm('Replace your current progress with this backup?')) return;
+          applyBackup(obj);
+        } catch (e) { alert('Could not import: ' + e.message); }
+      };
+      r.readAsText(f);
+      ev.target.value = '';
     });
   }
   function exportFile() {
@@ -697,6 +709,7 @@
         buildTabs();
         buildAreaSelect();
         wire();
+        wireMenu();
         render();
         dataReady();
         var at = document.querySelector('.tab[aria-current="page"]');

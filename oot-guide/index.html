@@ -27,6 +27,16 @@
       <span class="overall-num" data-progress-pct="overall">0%</span>
       <span class="overall-bar"><span data-progress-bar="overall"></span></span>
     </div>
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menuPanel">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+  <!-- Menu: backup files and sync between devices (app.js wireMenu, sync.js). -->
+  <div class="menu-panel" id="menuPanel" hidden>
+    <button type="button" class="menu-item" id="exportBtn">Export</button>
+    <label class="menu-item" for="importFile">Import</label>
+    <input type="file" id="importFile" accept="application/json,.json" class="visually-hidden">
+    <div class="menu-sync" id="menuSync" aria-live="polite"></div>
   </div>
   <div class="topbar-row search-row">
     <label class="search" for="searchInput">
@@ -62,7 +72,7 @@
 </header>
 
 <div class="banner" id="storageBanner" hidden role="alert">
-  Progress can't be saved in this browser mode (Private Browsing?). Use <b>Info → Export</b> to keep a backup.
+  Progress can't be saved in this browser mode (Private Browsing?). Use <b>☰ → Export</b> to keep a backup.
 </div>
 
 <main id="app" tabindex="-1">
