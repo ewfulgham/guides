@@ -1,0 +1,16 @@
+{
+  "name": "EoW Guide",
+  "short_name": "EoW Guide",
+  "description": "Offline 100% checklist and walkthrough for The Legend of Zelda: Echoes of Wisdom.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f0c1d",
+  "theme_color": "#151127",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
