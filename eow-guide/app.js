@@ -212,7 +212,7 @@
     if (e.missable) c.push('<span class="chip missable">Missable</span>');
     if (e.count === false) c.push('<span class="chip optional">Not counted</span>');
     if (e.status === 'unverified') c.push('<span class="chip warn">1 source</span>');
-    if (withArea && e.area) c.push('<span class="chip">' + esc(e.area) + '</span>');
+    if (withArea && e.area && e.area !== 'Anywhere') c.push('<span class="chip">' + esc(e.area) + '</span>');
     return c.length ? '<div class="chips">' + c.join('') + '</div>' : '';
   }
   function srcLinks(keys) {

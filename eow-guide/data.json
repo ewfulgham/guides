@@ -571,7 +571,7 @@
      ],
      "spoiler": "Mini-boss Dark Link: throw pots at him or let monster echoes keep him busy; fire echoes such as Ignizol work well. Boss Seismic Talus: lock on to the purple sphere and attack, then hit the core with everything when it comes out.",
      "collect": [
-      "hc-heart-container-suthorn-ruins-seismic-talus",
+      "hc-suthorn-ruins-seismic-talus",
       "ac-heart-pin",
       "mc-suthorn-ruins-dungeon-boss",
       "ec-brazier",
@@ -622,7 +622,7 @@
      ],
      "spoiler": "Mini-boss Dark Link again (same tricks as before). Boss Mogryph: hide behind statues when it charges, and summon new ones when they break.",
      "collect": [
-      "hc-heart-container-gerudo-sanctum-mogryph",
+      "hc-gerudo-sanctum-mogryph",
       "mc-gerudo-sanctum-dungeon-boss",
       "ec-elephant-statue",
       "ec-hawk-statue",
@@ -670,7 +670,7 @@
      "how": "Mostly underwater dungeon. Survive the whirlpool chase and hit the five colored switches.",
      "spoiler": "Boss Vocavor: send attacking echoes at it to expose its back and dodge the big whirlpools. In phase 2, Bind and pull the parts on its back.",
      "collect": [
-      "hc-heart-container-jabul-ruins-vocavor",
+      "hc-jabul-ruins-vocavor",
       "mc-jabul-ruins-dungeon-boss",
       "ec-bio-deku-baba"
      ],
@@ -712,7 +712,7 @@
      ],
      "spoiler": "Boss Ganon: dodge his lunges and strike back. In phase 2, use Swordfighter Form to bat the orange orb back at him. Afterward the King is saved and the remaining regions open.",
      "collect": [
-      "hc-heart-container-hyrule-castle-ganon",
+      "hc-hyrule-castle-ganon",
       "mc-hyrule-castle-dungeon-boss",
       "ac-frog-ring",
       "of-royal-travel-attire",
@@ -761,7 +761,7 @@
      ],
      "spoiler": "Mini-boss Dark Link once more. Boss Volvagia: shoot it with the Bow in Swordfighter Form and use flying, long-range echoes.",
      "collect": [
-      "hc-heart-container-eldin-temple-volvagia",
+      "hc-eldin-temple-volvagia",
       "mc-eldin-temple-dungeon-boss"
      ],
      "status": "verified",
@@ -802,7 +802,7 @@
      "how": "Ice temple with fire orbs, fans and lasers.",
      "spoiler": "Mini-boss Slime Eye: freeze it with ice echoes and focus the small ones. Boss Skorchill: hit its helmet with the opposite element, fire when it is blue and ice when it is red (Wizzrobe or Keese echoes).",
      "collect": [
-      "hc-heart-container-lanayru-temple-skorchill",
+      "hc-lanayru-temple-skorchill",
       "mc-lanayru-temple-dungeon-boss",
       "ec-white-wolfos",
       "ec-tektite-lv-2"
@@ -844,7 +844,7 @@
      "how": "Jungle temple with strong currents, dark rooms and small keys to collect.",
      "spoiler": "Mini-boss Manhandla: feed it a Bombfish echo and Bind to expose its weak points. Boss Gohma: attack the big eye on its back, and use Electric Keese on the green gems on its legs to knock it down.",
      "collect": [
-      "hc-heart-container-faron-temple-gohma",
+      "hc-faron-temple-gohma",
       "mc-faron-temple-dungeon-boss"
      ],
      "status": "verified",
@@ -4048,7 +4048,7 @@
      "title": "Heart Containers",
      "entries": [
       {
-       "id": "hc-heart-container-suthorn-ruins-seismic-talus",
+       "id": "hc-suthorn-ruins-seismic-talus",
        "name": "Heart Container: Suthorn Ruins: Seismic Talus",
        "area": "Suthorn",
        "place": "Suthorn Ruins",
@@ -4063,7 +4063,7 @@
        "conflict": "Thonky's Suthorn Ruins page lists no Heart Container. Zelda Wiki counts 7 from bosses (3 starting hearts + 7 + 10 from pieces = 20), which needs one here."
       },
       {
-       "id": "hc-heart-container-faron-temple-gohma",
+       "id": "hc-faron-temple-gohma",
        "name": "Heart Container: Faron Temple: Gohma",
        "area": "Faron Wetlands",
        "place": "Faron Temple",
@@ -4076,7 +4076,7 @@
        ]
       },
       {
-       "id": "hc-heart-container-eldin-temple-volvagia",
+       "id": "hc-eldin-temple-volvagia",
        "name": "Heart Container: Eldin Temple: Volvagia",
        "area": "Eldin Volcano",
        "place": "Eldin Temple",
@@ -4091,7 +4091,7 @@
        ]
       },
       {
-       "id": "hc-heart-container-gerudo-sanctum-mogryph",
+       "id": "hc-gerudo-sanctum-mogryph",
        "name": "Heart Container: Gerudo Sanctum: Mogryph",
        "area": "Gerudo Desert",
        "place": "Gerudo Sanctum",
@@ -4105,7 +4105,7 @@
        ]
       },
       {
-       "id": "hc-heart-container-jabul-ruins-vocavor",
+       "id": "hc-jabul-ruins-vocavor",
        "name": "Heart Container: Jabul Ruins: Vocavor",
        "area": "Jabul Waters",
        "place": "Jabul Ruins",
@@ -4119,7 +4119,7 @@
        ]
       },
       {
-       "id": "hc-heart-container-lanayru-temple-skorchill",
+       "id": "hc-lanayru-temple-skorchill",
        "name": "Heart Container: Lanayru Temple: Skorchill",
        "area": "Holy Mount Lanayru",
        "place": "Lanayru Temple",
@@ -4133,7 +4133,7 @@
        ]
       },
       {
-       "id": "hc-heart-container-hyrule-castle-ganon",
+       "id": "hc-hyrule-castle-ganon",
        "name": "Heart Container: Hyrule Castle: Ganon",
        "area": "Hyrule Castle & Town",
        "place": "Hyrule Castle dungeon",
@@ -7102,8 +7102,7 @@
         ]
        ],
        "effect": "Restores a little health.",
-       "place": "Any smoothie shop",
-       "how": "Blend Floral Nectar with Floral Nectar."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-milky-sweet-smoothie",
@@ -7122,8 +7121,7 @@
         ]
        ],
        "effect": "Restores a lot of health and a bit of energy.",
-       "place": "Any smoothie shop",
-       "how": "Blend Floral Nectar with Fresh Milk."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-milky-smoothie",
@@ -7142,8 +7140,7 @@
         ]
        ],
        "effect": "Restores some health.",
-       "place": "Any smoothie shop",
-       "how": "Blend Fresh Milk with Fresh Milk."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-mixed-milky-smoothie",
@@ -7166,8 +7163,7 @@
         ]
        ],
        "effect": "Restores a good amount of health.",
-       "place": "Any smoothie shop",
-       "how": "Blend Fresh Milk with Electro Apple. Other mixes also work (see Mix)."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-salted-milky-smoothie",
@@ -7186,8 +7182,7 @@
         ]
        ],
        "effect": "Restores health and fills the energy bar.",
-       "place": "Any smoothie shop",
-       "how": "Blend Fresh Milk with Rock Salt."
+       "how": "Blend at any smoothie shop."
       }
      ]
     },
@@ -7212,8 +7207,7 @@
         ]
        ],
        "effect": "Restores some health.",
-       "place": "Any smoothie shop",
-       "how": "Blend Refreshing Grapes with Refreshing Grapes."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-refreshing-mixed-smoothie",
@@ -7252,8 +7246,7 @@
         ]
        ],
        "effect": "Restores some health.",
-       "place": "Any smoothie shop",
-       "how": "Blend Refreshing Grapes with Riverhorse. Other mixes also work (see Mix)."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-sweet-refreshing-smoothie",
@@ -7272,8 +7265,7 @@
         ]
        ],
        "effect": "Restores a good amount of health.",
-       "place": "Any smoothie shop",
-       "how": "Blend Refreshing Grapes with Floral Nectar."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-refreshing-milky-smoothie",
@@ -7292,8 +7284,7 @@
         ]
        ],
        "effect": "Restores a good amount of health.",
-       "place": "Any smoothie shop",
-       "how": "Blend Refreshing Grapes with Fresh Milk."
+       "how": "Blend at any smoothie shop."
       }
      ]
     },
@@ -7318,8 +7309,7 @@
         ]
        ],
        "effect": "Restores health and reduces damage taken for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Tough Mango with Tough Mango."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-mixed-tough-smoothie",
@@ -7350,8 +7340,7 @@
         ]
        ],
        "effect": "Restores more health and reduces damage taken for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Tough Mango with Bubble Kelp. Other mixes also work (see Mix)."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-sweet-tough-smoothie",
@@ -7370,8 +7359,7 @@
         ]
        ],
        "effect": "Restores more health and reduces damage taken for 3 minutes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Tough Mango with Floral Nectar."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-milky-tough-smoothie",
@@ -7390,8 +7378,7 @@
         ]
        ],
        "effect": "Restores lots of health and reduces damage taken for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Tough Mango with Fresh Milk."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-salted-tough-smoothie",
@@ -7410,8 +7397,7 @@
         ]
        ],
        "effect": "Fills the energy bar and reduces damage taken for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Tough Mango with Rock Salt."
+       "how": "Blend at any smoothie shop."
       }
      ]
     },
@@ -7445,8 +7431,7 @@
         ]
        ],
        "effect": "Restores a little health and gives fire resistance for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Chilly Cactus with Chilly Cactus. Other mixes also work (see Mix)."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-salted-cactus-smoothie",
@@ -7465,8 +7450,7 @@
         ]
        ],
        "effect": "Restores a little energy and gives fire resistance for 3 minutes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Chilly Cactus with Rock Salt."
+       "how": "Blend at any smoothie shop."
       }
      ]
     },
@@ -7491,8 +7475,7 @@
         ]
        ],
        "effect": "Restores a little energy and gives cold resistance for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Warm Pepper with Warm Pepper."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-warm-mixed-smoothie",
@@ -7515,8 +7498,7 @@
         ]
        ],
        "effect": "Restores some energy and gives cold resistance for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Warm Pepper with Chilly Cactus. Other mixes also work (see Mix)."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-warm-rocktato-smoothie",
@@ -7535,8 +7517,7 @@
         ]
        ],
        "effect": "Restores some energy and gives cold resistance for 3 minutes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Warm Pepper with Rocktato."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-warm-mixed-special",
@@ -7567,8 +7548,7 @@
         ]
        ],
        "effect": "Restores more energy and gives cold resistance for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Warm Pepper with Refreshing Grapes. Other mixes also work (see Mix)."
+       "how": "Blend at any smoothie shop."
       }
      ]
     },
@@ -7593,8 +7573,7 @@
         ]
        ],
        "effect": "Restores a little health and gives lightning resistance for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Electro Apple with Electro Apple."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-mixed-apple-smoothie",
@@ -7625,8 +7604,7 @@
         ]
        ],
        "effect": "Restores some health and gives lightning resistance for 3 minutes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Electro Apple with Riverhorse. Other mixes also work (see Mix)."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-salted-apple-smoothie",
@@ -7645,8 +7623,7 @@
         ]
        ],
        "effect": "Restores energy and gives lightning resistance for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Electro Apple with Rock Salt."
+       "how": "Blend at any smoothie shop."
       }
      ]
     },
@@ -7671,8 +7648,7 @@
         ]
        ],
        "effect": "Restores a little health and lengthens underwater breath for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Bubble Kelp with Bubble Kelp."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-mixed-bubble-smoothie",
@@ -7699,8 +7675,7 @@
         ]
        ],
        "effect": "Restores some health and lengthens underwater breath for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Bubble Kelp with Refreshing Grapes. Other mixes also work (see Mix)."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-pumpkin-bubble-smoothie",
@@ -7719,8 +7694,7 @@
         ]
        ],
        "effect": "Restores more health and lengthens underwater breath for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Bubble Kelp with Twisted Pumpkin."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-milky-bubble-smoothie",
@@ -7739,8 +7713,7 @@
         ]
        ],
        "effect": "Restores more health and lengthens underwater breath for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Bubble Kelp with Fresh Milk."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-salted-bubble-smoothie",
@@ -7759,8 +7732,7 @@
         ]
        ],
        "effect": "Restores some energy and lengthens underwater breath for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Bubble Kelp with Rock Salt."
+       "how": "Blend at any smoothie shop."
       }
      ]
     },
@@ -7809,8 +7781,7 @@
         ]
        ],
        "effect": "Restores some health and speeds up swimming for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Riverhorse with Riverhorse. Other mixes also work (see Mix)."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-milky-rapid-smoothie",
@@ -7829,8 +7800,7 @@
         ]
        ],
        "effect": "Restores more health and speeds up swimming for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Riverhorse with Fresh Milk."
+       "how": "Blend at any smoothie shop."
       }
      ]
     },
@@ -7855,8 +7825,7 @@
         ]
        ],
        "effect": "Restores a little health and speeds up wall climbing for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Rocktato with Rocktato."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-mixed-climbing-smoothie",
@@ -7880,8 +7849,7 @@
         ]
        ],
        "effect": "Restores some health and speeds up wall climbing for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Rocktato with Refreshing Grapes. Other mixes also work (see Mix)."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-sweet-climbing-smoothie",
@@ -7900,8 +7868,7 @@
         ]
        ],
        "effect": "Restores some health and speeds up wall climbing for 3 minutes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Rocktato with Floral Nectar."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-milky-climbing-smoothie",
@@ -7920,8 +7887,7 @@
         ]
        ],
        "effect": "Restores more health and speeds up wall climbing for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Rocktato with Fresh Milk."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-mango-climbing-smoothie",
@@ -7940,8 +7906,7 @@
         ]
        ],
        "effect": "Restores lots of health and speeds up wall climbing for 3 minutes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Rocktato with Tough Mango."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-salted-climbing-smoothie",
@@ -7960,8 +7925,7 @@
         ]
        ],
        "effect": "Restores some energy and speeds up wall climbing for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Rocktato with Rock Salt."
+       "how": "Blend at any smoothie shop."
       }
      ]
     },
@@ -7990,8 +7954,7 @@
         ]
        ],
        "effect": "Restores a little health and makes Zelda glow for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Radiant Butter with Radiant Butter. Other mixes also work (see Mix)."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-apple-radiant-smoothie",
@@ -8010,8 +7973,7 @@
         ]
        ],
        "effect": "Restores some health and makes Zelda glow for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Radiant Butter with Electro Apple."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-mixed-radiant-smoothie",
@@ -8030,8 +7992,7 @@
         ]
        ],
        "effect": "Restores some health and makes Zelda glow for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Radiant Butter with Chilly Cactus."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-sweet-radiant-smoothie",
@@ -8050,8 +8011,7 @@
         ]
        ],
        "effect": "Restores some health and makes Zelda glow for 3 minutes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Radiant Butter with Floral Nectar."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-pumpkin-radiant-smoothie",
@@ -8071,8 +8031,7 @@
         ]
        ],
        "effect": "Restores more health and makes Zelda glow for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Twisted Pumpkin with Radiant Butter."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-milky-radiant-smoothie",
@@ -8091,8 +8050,7 @@
         ]
        ],
        "effect": "Restores more health and makes Zelda glow for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Fresh Milk with Radiant Butter."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-salted-radiant-smoothie",
@@ -8111,8 +8069,7 @@
         ]
        ],
        "effect": "Restores some energy and makes Zelda glow for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Rock Salt with Radiant Butter."
+       "how": "Blend at any smoothie shop."
       }
      ]
     },
@@ -8137,8 +8094,7 @@
         ]
        ],
        "effect": "Restores some health and speeds up Automaton winding for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Twisted Pumpkin with Twisted Pumpkin."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-mixed-twisty-smoothie",
@@ -8169,8 +8125,7 @@
         ]
        ],
        "effect": "Restores more health and speeds up winding for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Twisted Pumpkin with Riverhorse. Other mixes also work (see Mix)."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-sweet-twisty-smoothie",
@@ -8189,8 +8144,7 @@
         ]
        ],
        "effect": "Restores more health and speeds up winding for 3 minutes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Twisted Pumpkin with Floral Nectar."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-milky-twisty-smoothie",
@@ -8210,8 +8164,7 @@
         ]
        ],
        "effect": "Restores lots of health and speeds up winding for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Twisted Pumpkin with Fresh Milk."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-mango-twisty-smoothie",
@@ -8231,8 +8184,7 @@
         ]
        ],
        "effect": "Restores lots of health and speeds up winding for 3 minutes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Twisted Pumpkin with Tough Mango."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-salted-twisty-smoothie",
@@ -8252,8 +8204,7 @@
         ]
        ],
        "effect": "Fills the energy bar and speeds up winding for 1 minute.",
-       "place": "Any smoothie shop",
-       "how": "Blend Twisted Pumpkin with Rock Salt."
+       "how": "Blend at any smoothie shop."
       }
      ]
     },
@@ -8291,8 +8242,7 @@
         ]
        ],
        "effect": "Restores 20 hearts, no buff.",
-       "place": "Any smoothie shop",
-       "how": "Blend Golden Egg with Golden Egg. Other mixes also work (see Mix)."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-golden-touch-smoothie",
@@ -8311,8 +8261,7 @@
         ]
        ],
        "effect": "Restores 20 hearts and reduces damage taken for 5 minutes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Golden Egg with Tough Mango."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-golden-chilly-smoothie",
@@ -8331,8 +8280,7 @@
         ]
        ],
        "effect": "Restores 20 hearts and gives fire resistance for 5 minutes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Golden Egg with Chilly Cactus."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-golden-piping-hot-smoothie",
@@ -8351,8 +8299,7 @@
         ]
        ],
        "effect": "Restores 20 hearts and gives ice resistance for 5 minutes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Golden Egg with Warm Pepper."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-golden-electro-smoothie",
@@ -8371,8 +8318,7 @@
         ]
        ],
        "effect": "Restores 20 hearts and gives lightning resistance for 5 minutes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Golden Egg with Electro Apple."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-golden-bubble-smoothie",
@@ -8391,8 +8337,7 @@
         ]
        ],
        "effect": "Restores 20 hearts and lengthens underwater breath for 5 minutes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Golden Egg with Bubble Kelp."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-golden-rapid-smoothie",
@@ -8411,8 +8356,7 @@
         ]
        ],
        "effect": "Restores 20 hearts and speeds up swimming for 5 minutes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Golden Egg with Riverhorse."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-golden-climbing-smoothie",
@@ -8431,8 +8375,7 @@
         ]
        ],
        "effect": "Restores 20 hearts and speeds up wall climbing for 5 minutes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Golden Egg with Rocktato."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-golden-radiant-smoothie",
@@ -8451,8 +8394,7 @@
         ]
        ],
        "effect": "Restores 20 hearts and makes Zelda glow for 5 minutes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Golden Egg with Radiant Butter."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-golden-twisty-smoothie",
@@ -8471,8 +8413,7 @@
         ]
        ],
        "effect": "Restores 20 hearts and speeds up winding for 5 minutes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Golden Egg with Twisted Pumpkin."
+       "how": "Blend at any smoothie shop."
       }
      ]
     },
@@ -8497,8 +8438,7 @@
         ]
        ],
        "effect": "Damage reduction for 5 minutes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Monster Guts with Tough Mango."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-chilly-potion",
@@ -8517,8 +8457,7 @@
         ]
        ],
        "effect": "Fire resistance for 5 minutes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Monster Guts with Chilly Cactus."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-warming-potion",
@@ -8537,8 +8476,7 @@
         ]
        ],
        "effect": "Cold resistance for 5 minutes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Monster Fang with Warm Pepper."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-piping-hot-potion",
@@ -8557,8 +8495,7 @@
         ]
        ],
        "effect": "Ice resistance for 5 minutes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Monster Guts with Warm Pepper."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-electro-potion",
@@ -8577,8 +8514,7 @@
         ]
        ],
        "effect": "Lightning resistance for 5 minutes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Monster Guts with Electro Apple."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-bubble-potion",
@@ -8597,8 +8533,7 @@
         ]
        ],
        "effect": "Longer underwater breath for 5 minutes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Monster Fang with Bubble Kelp."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-rapid-potion",
@@ -8617,8 +8552,7 @@
         ]
        ],
        "effect": "Faster swimming for 5 minutes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Monster Fang with Riverhorse."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-climbing-potion",
@@ -8637,8 +8571,7 @@
         ]
        ],
        "effect": "Faster wall climbing for 5 minutes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Monster Fang with Rocktato."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-radiant-potion",
@@ -8657,8 +8590,7 @@
         ]
        ],
        "effect": "Glow for 5 minutes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Monster Fang with Radiant Butter."
+       "how": "Blend at any smoothie shop."
       },
       {
        "id": "sm-twisty-potion",
@@ -8677,8 +8609,7 @@
         ]
        ],
        "effect": "Faster Automaton winding for 5 minutes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Monster Fang with Twisted Pumpkin."
+       "how": "Blend at any smoothie shop."
       }
      ]
     },
@@ -8723,8 +8654,7 @@
         ]
        ],
        "effect": "Barely restores anything (half a heart and a little energy). The fallback for bad mixes.",
-       "place": "Any smoothie shop",
-       "how": "Blend Bubble Kelp with Warm Pepper. Other mixes also work (see Mix).",
+       "how": "Blend at any smoothie shop.",
        "count": false
       }
      ]
@@ -9557,7 +9487,6 @@
        "place": "Lueberry's House (upgrade machine)",
        "how": "Spend 10 Might Crystals at the machine in the back of Lueberry's House.",
        "effect": "Unlocks the spin attack.",
-       "cost": 10,
        "status": "verified",
        "needs": "Suthorn Ruins cleared",
        "src": [
@@ -9572,7 +9501,6 @@
        "area": "Suthorn",
        "place": "Lueberry's House (upgrade machine)",
        "how": "Spend 20 Might Crystals at the machine in the back of Lueberry's House.",
-       "cost": 20,
        "status": "verified",
        "needs": "Suthorn Ruins cleared",
        "src": [
@@ -9587,7 +9515,6 @@
        "place": "Lueberry's House (upgrade machine)",
        "how": "Spend 10 Might Crystals at the machine in the back of Lueberry's House.",
        "effect": "Hold to fire a spread shot of three arrows. Bow becomes available in Gerudo Sanctum.",
-       "cost": 10,
        "status": "verified",
        "needs": "Suthorn Ruins cleared",
        "src": [
@@ -9602,7 +9529,6 @@
        "area": "Suthorn",
        "place": "Lueberry's House (upgrade machine)",
        "how": "Spend 20 Might Crystals at the machine in the back of Lueberry's House.",
-       "cost": 20,
        "status": "verified",
        "needs": "Suthorn Ruins cleared",
        "src": [
@@ -9617,7 +9543,6 @@
        "place": "Lueberry's House (upgrade machine)",
        "how": "Spend 10 Might Crystals at the machine in the back of Lueberry's House.",
        "effect": "Hold to charge a bomb into a Bombchu. Bombs become available in Eldin Temple.",
-       "cost": 10,
        "status": "verified",
        "needs": "Suthorn Ruins cleared",
        "src": [
@@ -9632,7 +9557,6 @@
        "area": "Suthorn",
        "place": "Lueberry's House (upgrade machine)",
        "how": "Spend 20 Might Crystals at the machine in the back of Lueberry's House.",
-       "cost": 20,
        "status": "verified",
        "needs": "Suthorn Ruins cleared",
        "src": [
@@ -9646,7 +9570,6 @@
        "area": "Suthorn",
        "place": "Lueberry's House (upgrade machine)",
        "how": "Spend 5 Might Crystals at the machine in the back of Lueberry's House.",
-       "cost": 5,
        "status": "verified",
        "needs": "Suthorn Ruins cleared",
        "src": [
@@ -9660,7 +9583,6 @@
        "area": "Suthorn",
        "place": "Lueberry's House (upgrade machine)",
        "how": "Spend 10 Might Crystals at the machine in the back of Lueberry's House.",
-       "cost": 10,
        "status": "verified",
        "needs": "Suthorn Ruins cleared",
        "src": [
@@ -9674,7 +9596,6 @@
        "area": "Suthorn",
        "place": "Lueberry's House (upgrade machine)",
        "how": "Spend 20 Might Crystals at the machine in the back of Lueberry's House.",
-       "cost": 20,
        "status": "verified",
        "needs": "Suthorn Ruins cleared",
        "src": [
@@ -9689,7 +9610,6 @@
        "place": "Lueberry's House (upgrade machine)",
        "how": "Spend 25 Might Crystals at the machine in the back of Lueberry's House.",
        "effect": "After all upgrades (125 crystals), the remaining 25 pay for a fixed station outside Lueberry's House that refills Swordfighter energy without a smoothie. It cannot be moved.",
-       "cost": 25,
        "status": "verified",
        "conflict": "Zelda Central calls it a statue that refills energy. Zelda Collection and Nintendo Life call it an energy recharge station.",
        "needs": "Suthorn Ruins cleared",

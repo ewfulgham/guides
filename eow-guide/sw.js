@@ -24,10 +24,11 @@ var FILES = [
   'vendor/firebase-database-compat.js'
 ];
 var WAIT_MS = 3000; // after this long, answer from the cache instead of waiting on a slow network
+function fresh() { return FILES.map(function (f) { return new Request(f, { cache: 'no-cache' }); }); }
 
 self.addEventListener('install', function (event) {
   event.waitUntil(
-    caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); })
+    caches.open(CACHE).then(function (c) { return c.addAll(fresh()); }).then(function () { return self.skipWaiting(); })
   );
 });
 
@@ -45,7 +46,7 @@ self.addEventListener('activate', function (event) {
 function refill() {
   return caches.open(CACHE).then(function (c) {
     return c.match('data.json').then(function (hit) {
-      if (!hit) return c.addAll(FILES);
+      if (!hit) return c.addAll(fresh());
     });
   }).catch(function (e) { console.warn('EoW offline cache: refill failed', e); });
 }
@@ -70,8 +71,10 @@ self.addEventListener('fetch', function (event) {
         return undefined;
       });
     }
+    // no-cache: ask the server every time (a cheap 304 when unchanged), so the browser's
+    // own HTTP cache can't hand back an older app.js next to a newer data.json.
     function network() {
-      return fetch(req).then(function (res) {
+      return fetch(req.mode === 'navigate' ? req.url : req, { cache: fixed ? 'default' : 'no-cache' }).then(function (res) {
         if (res && res.ok) c.put(req, res.clone());
         return res;
       });
