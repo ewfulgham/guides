@@ -19,9 +19,13 @@ var ASSETS = [
   'vendor/firebase-database-compat.js'
 ];
 
+// no-cache: always check with the server (a cheap 304 when nothing changed), so the browser's
+// own HTTP cache can't hand back an older app.js next to a newer data.json.
+function fresh(path) { return new Request(path, { cache: 'no-cache' }); }
+
 self.addEventListener('install', function (event) {
   event.waitUntil(
-    caches.open(CACHE).then(function (cache) { return cache.addAll(ASSETS); }).then(function () { return self.skipWaiting(); })
+    caches.open(CACHE).then(function (cache) { return cache.addAll(ASSETS.map(fresh)); }).then(function () { return self.skipWaiting(); })
   );
 });
 
@@ -56,7 +60,7 @@ self.addEventListener('fetch', function (event) {
       });
     }
     function fromNetwork() {
-      return fetch(req).then(function (res) {
+      return fetch(req.mode === 'navigate' ? req.url : req, { cache: staticFile ? 'default' : 'no-cache' }).then(function (res) {
         if (res && res.ok) cache.put(req, res.clone());
         return res;
       });
