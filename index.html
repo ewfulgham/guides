@@ -36,9 +36,9 @@
     h1 { font-size: 2.2rem; margin: 0 0 0.3rem; }
     .intro { color: var(--muted); margin: 0 0 1rem; }
     /* Sign-in row. The height is reserved so the cards don't jump when it fills in. */
-    .account { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; min-height: 48px; margin: 0 0 1.5rem; color: var(--muted); font-size: 1rem; }
-    .account p { flex: 1 1 10rem; margin: 0; overflow-wrap: anywhere; }
-    .account .problem { flex: 1 1 100%; color: #ffb4a2; }
+    .account { display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; min-height: 75px; margin: 0 0 1.5rem; color: var(--muted); font-size: 1rem; }
+    .account p { margin: 0; overflow-wrap: anywhere; }
+    .account .problem { color: #ffb4a2; }
     .account button { min-height: 44px; padding: 0 1rem; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
     .account button:hover { border-color: var(--accent); }
     .account button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
@@ -263,18 +263,15 @@
         const b = document.createElement("button");
         b.type = "button";
         if (user) {
-          const who = document.createElement("b");
-          who.textContent = user.email || user.displayName || "your Google account";
-          p.append("Syncing as ", who);
+          p.textContent = user.email || user.displayName || "Signed in";
           b.textContent = "Sign out";
           b.addEventListener("click", function () { auth.signOut().catch(onAuthError); });
-          box.replaceChildren(p, b);
         } else {
           p.textContent = "One sign-in covers every guide.";
           b.textContent = "Sign in to sync";
           b.addEventListener("click", signIn);
-          box.replaceChildren(b, p);
         }
+        box.replaceChildren(b, p);
         const note = problem || (failed.length ? "Could not read synced progress for " + failed.join(", ") + ". Showing what is saved on this device." : "");
         if (note) {
           const n = document.createElement("p");
