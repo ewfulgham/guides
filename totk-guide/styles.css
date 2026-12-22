@@ -275,7 +275,10 @@ ol.steps li { margin: 4px 0; }
 .tab[aria-current="page"] { background: var(--zonai-soft); color: var(--zonai); }
 .tab .tab-pct { position: absolute; top: 3px; right: 6px; font-size: 9px; color: var(--faint); font-variant-numeric: tabular-nums; }
 .tab[aria-current="page"] .tab-pct { color: var(--zonai); }
-@media (min-width: 900px) { .tabs { justify-content: center; } }
+/* Auto margins center the tabs when they fit, and still let you scroll to the first one when they don't. */
+.tab:first-child { margin-left: auto; }
+.tab:last-child { margin-right: auto; }
+@media (min-width: 900px) { .tab { min-width: 56px; padding: 4px; } .tab .tab-pct { right: 1px; } }
 
 .toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 30; max-width: calc(100vw - 32px); padding: 10px 16px; transform: translateX(-50%); border-radius: 12px; background: var(--text); color: var(--bg); font-size: 14px; font-weight: 600; box-shadow: 0 6px 24px rgba(0, 0, 0, .35); }
 
