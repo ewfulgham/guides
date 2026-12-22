@@ -88,6 +88,27 @@
             ".validate": false
           }
         },
+        "totk": {
+          "items": {
+            "$item": {
+              ".validate": "newData.hasChildren(['v', 't']) && $item.matches(/^[a-z0-9-]{1,60}$/)",
+              "v": {
+                ".validate": "newData.isNumber() && (newData.val() === 0 || newData.val() === 1)"
+              },
+              "t": {
+                ".validate": "newData.isNumber() && newData.val() <= now + 86400000"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            ".validate": "newData.hasChildren()"
+          },
+          ".validate": "newData.hasChildren()",
+          "$other": {
+            ".validate": false
+          }
+        },
         "courses": {
           "$course": {
             ".validate": "newData.hasChildren() && ($course === 'javascript' || $course === 'python')",
