@@ -1,0 +1,7 @@
+firebase-app-compat.js, firebase-auth-compat.js and firebase-database-compat.js
+are the unmodified Firebase JavaScript SDK version 10.12.2 (npm package "firebase"),
+except that the source-map comment line was removed.
+Copyright Google LLC. Licensed under the Apache License, Version 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
+They are kept here (instead of loaded from a CDN) so the tracker keeps working
+from the offline cache. Copied from the Quest Kit project, same version.
