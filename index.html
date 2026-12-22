@@ -33,12 +33,22 @@
       font: 18px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
     }
     main { max-width: 900px; margin: 0 auto; padding: 2.5rem 1.2rem 4rem; }
-    h1 { font-size: 2.2rem; margin: 0 0 0.3rem; }
-    .intro { color: var(--muted); margin: 0 0 1rem; }
-    /* Sign-in row. The height is reserved so the cards don't jump when it fills in. */
-    .account { display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; min-height: 75px; margin: 0 0 1.5rem; color: var(--muted); font-size: 1rem; }
+    /* Title on the left, sign-in button on the right, email under the button.
+       The email's height is reserved so the cards don't jump when it fills in. */
+    header {
+      display: grid;
+      grid-template: "title button" auto "who who" minmax(1.5rem, auto) "problem problem" auto / 1fr auto;
+      align-items: center;
+      column-gap: 1rem;
+      margin: 0 0 1.5rem;
+      color: var(--muted);
+    }
+    h1 { grid-area: title; font-size: 2.2rem; margin: 0; color: var(--text); }
+    .account { display: contents; font-size: 1rem; }
+    .account button { grid-area: button; }
     .account p { margin: 0; overflow-wrap: anywhere; }
-    .account .problem { color: #ffb4a2; }
+    .account .who { grid-area: who; text-align: right; }
+    .account .problem { grid-area: problem; margin-top: 0.5rem; color: #ffb4a2; }
     .account button { min-height: 44px; padding: 0 1rem; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
     .account button:hover { border-color: var(--accent); }
     .account button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
@@ -70,6 +80,11 @@
     .block h2 { margin: 0; font-size: 1.3rem; }
     .block p { margin: 0; color: var(--muted); flex: 1; }
     .block .go { font-weight: 700; color: var(--block-color, var(--accent)); }
+    /* Signed out: blocks are greyed out and don't open. The message stays readable. */
+    .locked .block { cursor: not-allowed; }
+    .locked .block:hover { border-color: var(--line); transform: none; }
+    .locked .block > :not(.go), .locked .progress { filter: grayscale(1); opacity: 0.45; }
+    .locked .block .go { color: var(--text); }
     /* Progress line under each block (read from the guide's own saved summary). */
     .grid li { display: flex; flex-direction: column; gap: 0.5rem; }
     .grid li .block { flex: 1; height: auto; }
@@ -82,9 +97,10 @@
 </head>
 <body>
   <main>
-    <h1>Game Guides</h1>
-    <p class="intro">Pick a guide. Each one saves your progress in this browser.</p>
-    <div class="account" id="account"></div>
+    <header>
+      <h1>Game Guides</h1>
+      <div class="account" id="account"></div>
+    </header>
     <ul class="grid" id="guides"></ul>
     <noscript><p><a href="/oot-guide/">Ocarina of Time Remake: 100% tracker</a></p><p><a href="/eow-guide/">Echoes of Wisdom: 100% tracker</a></p><p><a href="/firered-guide/">Pokemon FireRed: 100% tracker</a></p></noscript>
   </main>
@@ -198,7 +214,10 @@
         db = firebase.database(app);
       } catch (e) {
         console.error("Home sync: Firebase did not start", e);
-        box.textContent = "Sign-in could not load. Check your connection and reload the page.";
+        const p = document.createElement("p");
+        p.className = "problem";
+        p.textContent = "Sign-in could not load. Check your connection and reload the page.";
+        box.replaceChildren(p);
         return;
       }
 
@@ -214,6 +233,7 @@
         problem = "";
         user = u && !u.isAnonymous ? u : null;
         drawAccount();
+        GUIDES.forEach(function (g) { setLocked(g, !user); });
         if (user) refs = GUIDES.map(function (g) { return watch(g, user.uid); });
         else GUIDES.forEach(function (g) { drawProgress(g, readSummary(g.summaryKey)); });
       });
@@ -260,6 +280,7 @@
 
       function drawAccount() {
         const p = document.createElement("p");
+        p.className = "who";
         const b = document.createElement("button");
         b.type = "button";
         if (user) {
@@ -268,7 +289,7 @@
           b.addEventListener("click", function () { auth.signOut().catch(onAuthError); });
         } else {
           p.textContent = "One sign-in covers every guide.";
-          b.textContent = "Sign in to sync";
+          b.textContent = "Sign in";
           b.addEventListener("click", signIn);
         }
         box.replaceChildren(b, p);
@@ -281,6 +302,23 @@
           box.append(n);
         }
       }
+    }
+
+    // Grey out a guide's block and stop it opening while signed out. Without an href the link does nothing.
+    // This only locks this page: a direct link or a Home Screen icon still opens the guide.
+    function setLocked(g, locked) {
+      const a = g.li.querySelector(".block");
+      g.li.classList.toggle("locked", locked);
+      if (locked) {
+        a.removeAttribute("href");
+        a.setAttribute("role", "link");
+        a.setAttribute("aria-disabled", "true");
+      } else {
+        a.href = g.href;
+        a.removeAttribute("role");
+        a.removeAttribute("aria-disabled");
+      }
+      a.querySelector(".go").textContent = locked ? "You have to be signed in" : "Open guide →";
     }
 
     // Ids that count toward 100% in a guide: chapters plus every entry that isn't a note or "count": false.
