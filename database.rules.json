@@ -109,6 +109,24 @@
             ".validate": false
           }
         },
+        "home": {
+          "order": {
+            ".validate": "newData.hasChildren(['v', 't'])",
+            "v": {
+              ".validate": "newData.isString() && newData.val().length <= 300 && newData.val().matches(/^[a-z0-9,-]+$/)"
+            },
+            "t": {
+              ".validate": "newData.isNumber() && newData.val() <= now + 86400000"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          ".validate": "newData.hasChildren()",
+          "$other": {
+            ".validate": false
+          }
+        },
         "courses": {
           "$course": {
             ".validate": "newData.hasChildren() && ($course === 'javascript' || $course === 'python')",

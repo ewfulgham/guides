@@ -60,7 +60,7 @@
       padding: 0;
       margin: 0;
     }
-    /* Each block is one big link: tap anywhere on it. */
+    /* Each block is one big link: tap anywhere on it, except the move handle in the corner. */
     .block {
       display: flex;
       flex-direction: column;
@@ -86,12 +86,22 @@
     .locked .block > :not(.go) { filter: grayscale(1); opacity: 0.45; }
     .locked .block .go { color: var(--text); }
     /* Progress line under each block (read from the guide's own saved summary). */
-    .grid li { display: flex; flex-direction: column; gap: 0.5rem; }
+    .grid li { position: relative; display: flex; flex-direction: column; gap: 0.5rem; }
     .grid li .block { flex: 1; height: auto; }
     .progress { display: flex; align-items: center; gap: 0.7rem; padding: 0 0.3rem; color: var(--muted); font-size: 0.95rem; }
     .progress .bar { flex: 1; height: 8px; border-radius: 99px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
     .progress .bar span { display: block; height: 100%; background: var(--block-color, var(--accent)); border-radius: inherit; }
     .progress b { color: var(--block-color, var(--accent)); font-variant-numeric: tabular-nums; }
+    /* Move handle: drag it to change the order. Only the handle blocks scrolling (touch-action). */
+    .move { position: absolute; top: 0.5rem; right: 0.5rem; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--muted); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .move[hidden] { display: none; }
+    .move:hover { background: var(--line); color: var(--text); }
+    .move:focus-visible { outline: 3px solid var(--focus); }
+    .move svg { width: 22px; height: 22px; fill: currentColor; pointer-events: none; }
+    .grid .dragging { z-index: 1; background: var(--bg); border-radius: 12px; }
+    .dragging .block { border-color: var(--block-color, var(--accent)); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6); transform: none; }
+    .dragging .move { cursor: grabbing; }
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     @media (prefers-reduced-motion: reduce) { .block { transition: none; } .block:hover { transform: none; } }
   </style>
 </head>
@@ -102,6 +112,7 @@
       <div class="account" id="account"></div>
     </header>
     <ul class="grid" id="guides"></ul>
+    <p class="sr-only" id="moved" role="status"></p>
     <noscript><p><a href="/oot-guide/">Ocarina of Time Remake: 100% tracker</a></p><p><a href="/eow-guide/">Echoes of Wisdom: 100% tracker</a></p><p><a href="/firered-guide/">Pokemon FireRed: 100% tracker</a></p><p><a href="/botw-guide/">Breath of the Wild: 100% tracker</a></p><p><a href="/totk-guide/">Tears of the Kingdom: 100% tracker</a></p></noscript>
   </main>
 
@@ -115,7 +126,7 @@
         icon: "oot-guide/icon-192.png",
         summaryKey: "oot-remake-100-summary", // where the guide saves { done, total, pct }
         saveKey: "oot-remake-100-v1", // where the guide saves its ticks on this device
-        syncKey: "oot", // its name in the database: users/<account id>/<syncKey>/items
+        syncKey: "oot", // its name in the database: users/<account id>/<syncKey>/items (also its name in the saved card order)
         color: "#e2bd4f"
       },
       {
@@ -216,14 +227,145 @@
       go.className = "go";
       go.textContent = "Open guide →";
       a.append(img, h2, p, go);
-      li.append(a);
+      li.append(a, moveHandle(g, li));
       g.li = li;
       list.append(li);
     });
 
+    // ---------- card order ----------
+    // Saved on this device and, while signed in, at users/<account id>/home/order as
+    // { v: "totk,oot,eow" (syncKeys in order), t: time of the change }. The newer change wins.
+    const ORDER_KEY = "guides-home-order";
+    let order = readOrder();
+    let clockSkew = 0;     // server time minus this device's time
+    let sendOrder = null;  // saves the order to the account; set while signed in
+    let drag = null;       // the card being dragged
+    applyOrder();
+
+    function readOrder() {
+      try {
+        const s = JSON.parse(localStorage.getItem(ORDER_KEY) || "null");
+        if (s && Array.isArray(s.v) && typeof s.t === "number") return { v: s.v, t: s.t };
+      } catch (e) { /* storage blocked or unreadable: use the order of GUIDES */ }
+      return { v: [], t: 0 };
+    }
+    function storeOrder() {
+      try { localStorage.setItem(ORDER_KEY, JSON.stringify(order)); }
+      catch (e) { console.warn("Home: card order not saved on this device", e); }
+    }
+    // The cards in the saved order. Guides the order doesn't know yet go last.
+    function sortedCards() {
+      function rank(g) { const i = order.v.indexOf(g.syncKey); return i === -1 ? order.v.length : i; }
+      return GUIDES.slice().sort(function (a, b) { return rank(a) - rank(b); }).map(function (g) { return g.li; });
+    }
+    function inOrder() { return sortedCards().every(function (li, i) { return list.children[i] === li; }); }
+    function applyOrder() { if (!inOrder()) list.append(...sortedCards()); }
+    // Remember the order on screen, if it changed.
+    function saveOrder() {
+      if (inOrder()) return;
+      const keys = Array.from(list.children).map(function (li) { return GUIDES.find(function (g) { return g.li === li; }).syncKey; });
+      order = { v: keys, t: Math.max(Date.now() + clockSkew, order.t + 1) }; // always newer than the order it replaces
+      storeOrder();
+      if (sendOrder) sendOrder();
+    }
+    // Moves the other cards around this one. The card itself never leaves the page,
+    // so a drag isn't cut off and the handle keeps its focus.
+    function moveCard(li, to) {
+      const others = Array.from(list.children).filter(function (x) { return x !== li; });
+      li.before(...others.slice(0, to));
+      li.after(...others.slice(to));
+    }
+
+    // The handle in the corner of a card: drag it, or focus it and use the arrow keys.
+    function moveHandle(g, li) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "move";
+      b.hidden = true; // shown once signed in (setLocked)
+      b.title = "Drag to move, or use the arrow keys";
+      b.setAttribute("aria-label", "Move " + g.title);
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/></svg>';
+      b.addEventListener("keydown", function (ev) {
+        const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[ev.key];
+        if (!step || drag) return;
+        ev.preventDefault();
+        const to = Array.from(list.children).indexOf(li) + step;
+        if (to < 0 || to >= list.children.length) return;
+        moveCard(li, to);
+        li.scrollIntoView({ block: "nearest" });
+        document.getElementById("moved").textContent = g.title + " moved to " + (to + 1) + " of " + list.children.length;
+        saveOrder();
+      });
+      b.addEventListener("pointerdown", function (ev) {
+        if (drag || !ev.isPrimary || ev.button !== 0) return;
+        b.setPointerCapture(ev.pointerId);
+        // Where on the card it was picked up, so the card stays under the finger.
+        drag = { li: li, place: Array.from(list.children).indexOf(li), x: ev.clientX, y: ev.clientY, moving: false,
+          gripX: ev.clientX + scrollX - li.offsetLeft, gripY: ev.clientY + scrollY - li.offsetTop };
+      });
+      b.addEventListener("pointermove", function (ev) {
+        if (!drag || drag.li !== li) return;
+        const far = Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) > 5;
+        if (!drag.moving && !far) return;
+        drag.x = ev.clientX;
+        drag.y = ev.clientY;
+        if (!drag.moving) {
+          drag.moving = true;
+          drag.frame = performance.now();
+          li.classList.add("dragging");
+          requestAnimationFrame(scrollAtEdge);
+        }
+        placeDragged();
+      });
+      // Fires after a drop and also when the browser cancels the drag.
+      b.addEventListener("lostpointercapture", function () {
+        if (!drag || drag.li !== li) return;
+        const moved = drag.place !== Array.from(list.children).indexOf(li);
+        drag = null;
+        li.classList.remove("dragging");
+        li.style.transform = "";
+        if (moved) saveOrder();
+        else applyOrder(); // an order from another device may have arrived during the drag
+      });
+      return b;
+    }
+
+    // On a fast drag the browser may pick up another card's link, which would cancel ours.
+    list.addEventListener("dragstart", function (ev) { if (drag) ev.preventDefault(); });
+
+    // Draw the dragged card at the pointer (kept inside the grid) and give it the nearest place.
+    function placeDragged() {
+      const li = drag.li;
+      const x = clamp(drag.x + scrollX - drag.gripX, list.offsetLeft, list.offsetLeft + list.offsetWidth - li.offsetWidth);
+      const y = clamp(drag.y + scrollY - drag.gripY, list.offsetTop, list.offsetTop + list.offsetHeight - li.offsetHeight);
+      function distance(c) {
+        return Math.hypot(c.offsetLeft + c.offsetWidth / 2 - x - li.offsetWidth / 2, c.offsetTop + c.offsetHeight / 2 - y - li.offsetHeight / 2);
+      }
+      const all = Array.from(list.children);
+      const near = all.reduce(function (a, b) { return distance(b) < distance(a) ? b : a; });
+      // 40px closer, not just closer: cards of different heights would swap back and forth.
+      if (near !== li && distance(near) < distance(li) - 40) moveCard(li, all.indexOf(near));
+      li.style.transform = "translate(" + (x - li.offsetLeft) + "px, " + (y - li.offsetTop) + "px)";
+    }
+    function clamp(n, low, high) { return Math.max(low, Math.min(high, n)); }
+
+    // Scroll the page while the pointer is held near the top or bottom edge. The closer, the faster.
+    // Uses the time since the last frame, so fast screens don't scroll faster.
+    function scrollAtEdge(now) {
+      if (!drag) return;
+      const edge = 90, up = edge - drag.y, down = drag.y - (innerHeight - edge);
+      const step = up > 0 ? -up : Math.max(down, 0);
+      if (step) {
+        window.scrollBy(0, step * Math.min(now - drag.frame, 50) / 100);
+        placeDragged();
+      }
+      drag.frame = now;
+      requestAnimationFrame(scrollAtEdge);
+    }
+
     // ---------- sign-in and synced progress ----------
     // Every guide uses the same Firebase project on this site, so one sign-in here covers them all.
-    // This page only reads: each guide still merges and saves its own ticks when you open it.
+    // Ticks are only read here: each guide still merges and saves its own when you open it.
     function startSync() {
       const box = document.getElementById("account");
       let auth, db;
@@ -244,12 +386,17 @@
       let refs = [];      // one live listener per guide while signed in
       let failed = [];    // guides whose synced ticks could not be read
       let problem = "";   // sign-in or sign-out error
+      let orderProblem = ""; // the card order could not be synced
+
+      db.ref(".info/serverTimeOffset").on("value", function (s) { clockSkew = s.val() || 0; });
 
       auth.onAuthStateChanged(function (u) {
         refs.forEach(function (r) { r.off(); });
         refs = [];
         failed = [];
         problem = "";
+        orderProblem = "";
+        sendOrder = null;
         user = u && !u.isAnonymous ? u : null;
         drawAccount();
         // Progress shows only while signed in: this device's numbers first, then the synced ones.
@@ -257,7 +404,7 @@
           setLocked(g, !user);
           drawProgress(g, user ? readSummary(g.summaryKey) : null);
         });
-        if (user) refs = GUIDES.map(function (g) { return watch(g, user.uid); });
+        if (user) refs = GUIDES.map(function (g) { return watch(g, user.uid); }).concat(watchOrder(user.uid));
       });
 
       // Redraw a guide's bar now and each time its synced ticks change.
@@ -275,6 +422,39 @@
             const done = countDone(ids, readTicks(g.saveKey), snap.val() || {});
             drawProgress(g, { done: done, total: ids.length, pct: Math.round((done / ids.length) * 100) });
           }).catch(onError);
+        }, onError);
+        return ref;
+      }
+
+      // Keep the card order the same on every signed-in device.
+      function watchOrder(uid) {
+        const ref = db.ref("users/" + uid + "/home/order");
+        let sent = 0; // the last order sent, so one the server refused isn't sent again and again
+        function onError(err) {
+          if (!user || user.uid !== uid) return;
+          console.warn("Home sync: card order", err);
+          orderProblem = (err && (err.code || err.message)) || "unknown";
+          drawAccount();
+        }
+        sendOrder = function () {
+          if (order.t === sent) return;
+          sent = order.t;
+          ref.set({ v: order.v.join(","), t: order.t }).then(function () {
+            if (!orderProblem || !user || user.uid !== uid) return;
+            orderProblem = "";
+            drawAccount();
+          }).catch(onError);
+        };
+        ref.on("value", function (snap) {
+          const s = snap.val();
+          const time = s && typeof s.v === "string" && typeof s.t === "number" ? s.t : 0;
+          if (time > order.t) {
+            order = { v: s.v.split(","), t: time };
+            storeOrder();
+            if (!drag) applyOrder();
+          } else if (time < order.t) {
+            sendOrder();
+          }
         }, onError);
         return ref;
       }
@@ -315,7 +495,8 @@
           b.addEventListener("click", signIn);
         }
         box.replaceChildren(b, p);
-        const note = problem || (failed.length ? "Could not read synced progress for " + failed.join(", ") + ". Showing what is saved on this device." : "");
+        const note = problem || (failed.length ? "Could not read synced progress for " + failed.join(", ") + ". Showing what is saved on this device." : "") ||
+          (orderProblem ? "Card order is saved on this device, but could not sync (" + orderProblem + ")." : "");
         if (note) {
           const n = document.createElement("p");
           n.className = "problem";
@@ -340,6 +521,7 @@
         a.removeAttribute("role");
         a.removeAttribute("aria-disabled");
       }
+      g.li.querySelector(".move").hidden = locked;
       a.querySelector(".go").textContent = locked ? "You have to be signed in" : "Open guide →";
     }
 
