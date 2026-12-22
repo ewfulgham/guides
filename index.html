@@ -83,7 +83,7 @@
     /* Signed out: blocks are greyed out and don't open. The message stays readable. */
     .locked .block { cursor: not-allowed; }
     .locked .block:hover { border-color: var(--line); transform: none; }
-    .locked .block > :not(.go), .locked .progress { filter: grayscale(1); opacity: 0.45; }
+    .locked .block > :not(.go) { filter: grayscale(1); opacity: 0.45; }
     .locked .block .go { color: var(--text); }
     /* Progress line under each block (read from the guide's own saved summary). */
     .grid li { display: flex; flex-direction: column; gap: 0.5rem; }
@@ -198,7 +198,6 @@
       a.append(img, h2, p, go);
       li.append(a);
       g.li = li;
-      drawProgress(g, readSummary(g.summaryKey));
       list.append(li);
     });
 
@@ -233,9 +232,12 @@
         problem = "";
         user = u && !u.isAnonymous ? u : null;
         drawAccount();
-        GUIDES.forEach(function (g) { setLocked(g, !user); });
+        // Progress shows only while signed in: this device's numbers first, then the synced ones.
+        GUIDES.forEach(function (g) {
+          setLocked(g, !user);
+          drawProgress(g, user ? readSummary(g.summaryKey) : null);
+        });
         if (user) refs = GUIDES.map(function (g) { return watch(g, user.uid); });
-        else GUIDES.forEach(function (g) { drawProgress(g, readSummary(g.summaryKey)); });
       });
 
       // Redraw a guide's bar now and each time its synced ticks change.
