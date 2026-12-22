@@ -8,6 +8,11 @@
   <meta name="theme-color" content="#18191a">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <!-- Sign-in and sync: the same Firebase files and project the guides use. They load after the page. -->
+  <script defer fetchpriority="low" src="oot-guide/vendor/firebase-app-compat.js"></script>
+  <script defer fetchpriority="low" src="oot-guide/vendor/firebase-auth-compat.js"></script>
+  <script defer fetchpriority="low" src="oot-guide/vendor/firebase-database-compat.js"></script>
+  <script defer fetchpriority="low" src="oot-guide/firebase-config.js"></script>
   <style>
     /* One page, no build step. To add a guide, add one entry to GUIDES below. */
     :root {
@@ -29,7 +34,14 @@
     }
     main { max-width: 900px; margin: 0 auto; padding: 2.5rem 1.2rem 4rem; }
     h1 { font-size: 2.2rem; margin: 0 0 0.3rem; }
-    .intro { color: var(--muted); margin: 0 0 2rem; }
+    .intro { color: var(--muted); margin: 0 0 1rem; }
+    /* Sign-in row. The height is reserved so the cards don't jump when it fills in. */
+    .account { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; min-height: 48px; margin: 0 0 1.5rem; color: var(--muted); font-size: 1rem; }
+    .account p { flex: 1 1 10rem; margin: 0; overflow-wrap: anywhere; }
+    .account .problem { flex: 1 1 100%; color: #ffb4a2; }
+    .account button { min-height: 44px; padding: 0 1rem; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
+    .account button:hover { border-color: var(--accent); }
+    .account button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
@@ -72,6 +84,7 @@
   <main>
     <h1>Game Guides</h1>
     <p class="intro">Pick a guide. Each one saves your progress in this browser.</p>
+    <div class="account" id="account"></div>
     <ul class="grid" id="guides"></ul>
     <noscript><p><a href="/oot-guide/">Ocarina of Time Remake: 100% tracker</a></p><p><a href="/eow-guide/">Echoes of Wisdom: 100% tracker</a></p><p><a href="/firered-guide/">Pokemon FireRed: 100% tracker</a></p></noscript>
   </main>
@@ -85,6 +98,8 @@
         href: "/oot-guide/",
         icon: "oot-guide/icon-192.png",
         summaryKey: "oot-remake-100-summary", // where the guide saves { done, total, pct }
+        saveKey: "oot-remake-100-v1", // where the guide saves its ticks on this device
+        syncKey: "oot", // its name in the database: users/<account id>/<syncKey>/items
         color: "#e2bd4f"
       },
       {
@@ -93,6 +108,8 @@
         href: "/eow-guide/",
         icon: "eow-guide/icon-192.png",
         summaryKey: "eow-100-summary",
+        saveKey: "eow-100-v1",
+        syncKey: "eow",
         color: "#5fd8c6"
       },
       {
@@ -101,6 +118,8 @@
         href: "/firered-guide/",
         icon: "firered-guide/icon-192.png",
         summaryKey: "firered-100-summary",
+        saveKey: "firered-100-v1",
+        syncKey: "firered",
         color: "#ff8a5c"
       }
     ];
@@ -115,6 +134,32 @@
       } catch (e) {
         return null; // storage blocked or unreadable: just show no progress line
       }
+    }
+
+    // Draw (or redraw) the progress line under a guide's block. No summary: no line.
+    function drawProgress(g, sum) {
+      const old = g.li.querySelector(".progress");
+      if (old) old.remove();
+      if (!sum) return;
+      const row = document.createElement("div");
+      row.className = "progress";
+      row.style.setProperty("--block-color", g.color);
+      const bar = document.createElement("span");
+      bar.className = "bar";
+      bar.setAttribute("role", "progressbar");
+      bar.setAttribute("aria-valuenow", String(sum.pct));
+      bar.setAttribute("aria-valuemin", "0");
+      bar.setAttribute("aria-valuemax", "100");
+      bar.setAttribute("aria-label", g.title + " progress");
+      const fill = document.createElement("span");
+      fill.style.width = sum.pct + "%";
+      bar.append(fill);
+      const label = document.createElement("span");
+      const strong = document.createElement("b");
+      strong.textContent = sum.pct + "%";
+      label.append(strong, " · " + sum.done + " of " + sum.total);
+      row.append(bar, label);
+      g.li.append(row);
     }
 
     const list = document.getElementById("guides");
@@ -136,30 +181,157 @@
       go.textContent = "Open guide →";
       a.append(img, h2, p, go);
       li.append(a);
-      const sum = readSummary(g.summaryKey);
-      if (sum) {
-        const row = document.createElement("div");
-        row.className = "progress";
-        row.style.setProperty("--block-color", g.color);
-        const bar = document.createElement("span");
-        bar.className = "bar";
-        bar.setAttribute("role", "progressbar");
-        bar.setAttribute("aria-valuenow", String(sum.pct));
-        bar.setAttribute("aria-valuemin", "0");
-        bar.setAttribute("aria-valuemax", "100");
-        bar.setAttribute("aria-label", g.title + " progress");
-        const fill = document.createElement("span");
-        fill.style.width = sum.pct + "%";
-        bar.append(fill);
-        const label = document.createElement("span");
-        const strong = document.createElement("b");
-        strong.textContent = sum.pct + "%";
-        label.append(strong, " · " + sum.done + " of " + sum.total);
-        row.append(bar, label);
-        li.append(row);
-      }
+      g.li = li;
+      drawProgress(g, readSummary(g.summaryKey));
       list.append(li);
     });
+
+    // ---------- sign-in and synced progress ----------
+    // Every guide uses the same Firebase project on this site, so one sign-in here covers them all.
+    // This page only reads: each guide still merges and saves its own ticks when you open it.
+    function startSync() {
+      const box = document.getElementById("account");
+      let auth, db;
+      try {
+        const app = firebase.initializeApp(window.OOT_FIREBASE);
+        auth = firebase.auth(app);
+        db = firebase.database(app);
+      } catch (e) {
+        console.error("Home sync: Firebase did not start", e);
+        box.textContent = "Sign-in could not load. Check your connection and reload the page.";
+        return;
+      }
+
+      let user = null;
+      let refs = [];      // one live listener per guide while signed in
+      let failed = [];    // guides whose synced ticks could not be read
+      let problem = "";   // sign-in or sign-out error
+
+      auth.onAuthStateChanged(function (u) {
+        refs.forEach(function (r) { r.off(); });
+        refs = [];
+        failed = [];
+        problem = "";
+        user = u && !u.isAnonymous ? u : null;
+        drawAccount();
+        if (user) refs = GUIDES.map(function (g) { return watch(g, user.uid); });
+        else GUIDES.forEach(function (g) { drawProgress(g, readSummary(g.summaryKey)); });
+      });
+
+      // Redraw a guide's bar now and each time its synced ticks change.
+      function watch(g, uid) {
+        const ref = db.ref("users/" + uid + "/" + g.syncKey + "/items");
+        function onError(err) {
+          if (!user || user.uid !== uid) return;
+          console.warn("Home sync: no synced progress for " + g.title, err);
+          if (!failed.includes(g.title)) failed.push(g.title);
+          drawAccount();
+        }
+        ref.on("value", function (snap) {
+          countedIds(g).then(function (ids) {
+            if (!user || user.uid !== uid) return; // signed out while loading
+            const done = countDone(ids, readTicks(g.saveKey), snap.val() || {});
+            drawProgress(g, { done: done, total: ids.length, pct: Math.round((done / ids.length) * 100) });
+          }).catch(onError);
+        }, onError);
+        return ref;
+      }
+
+      function signIn() {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        problem = "";
+        auth.signInWithPopup(provider).catch(function (err) {
+          const code = err && err.code;
+          if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") return;
+          // Home Screen apps can block pop-ups: fall back to a full-page sign-in.
+          if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+            auth.signInWithRedirect(provider).catch(onAuthError);
+            return;
+          }
+          onAuthError(err);
+        });
+      }
+      function onAuthError(err) {
+        console.warn("Home sync", err);
+        problem = "Sign-in error: " + ((err && (err.code || err.message)) || "unknown") + ".";
+        drawAccount();
+      }
+
+      function drawAccount() {
+        const p = document.createElement("p");
+        const b = document.createElement("button");
+        b.type = "button";
+        if (user) {
+          const who = document.createElement("b");
+          who.textContent = user.email || user.displayName || "your Google account";
+          p.append("Syncing as ", who);
+          b.textContent = "Sign out";
+          b.addEventListener("click", function () { auth.signOut().catch(onAuthError); });
+          box.replaceChildren(p, b);
+        } else {
+          p.textContent = "One sign-in covers every guide.";
+          b.textContent = "Sign in to sync";
+          b.addEventListener("click", signIn);
+          box.replaceChildren(b, p);
+        }
+        const note = problem || (failed.length ? "Could not read synced progress for " + failed.join(", ") + ". Showing what is saved on this device." : "");
+        if (note) {
+          const n = document.createElement("p");
+          n.className = "problem";
+          n.setAttribute("role", "alert");
+          n.textContent = note;
+          box.append(n);
+        }
+      }
+    }
+
+    // Ids that count toward 100% in a guide: chapters plus every entry that isn't a note or "count": false.
+    // Same rule as each guide's own total. Loaded once per visit, only when signed in.
+    function countedIds(g) {
+      if (!g.ids) {
+        g.ids = fetch(g.href + "data.json").then(function (res) {
+          if (!res.ok) throw new Error("data.json: HTTP " + res.status);
+          return res.json();
+        }).then(function (data) {
+          const ids = new Set();
+          data.categories.forEach(function (c) {
+            (c.walk || []).forEach(function (ch) { ids.add(ch.id); });
+            (c.groups || []).forEach(function (group) {
+              group.entries.forEach(function (e) {
+                if (e.id && !e.ref && !e.note && !e.info && e.count !== false) ids.add(e.id);
+              });
+            });
+          });
+          return Array.from(ids);
+        });
+        g.ids.catch(function () { g.ids = null; }); // let the next change try again
+      }
+      return g.ids;
+    }
+
+    // The ticks a guide saved on this device.
+    function readTicks(key) {
+      try {
+        const s = JSON.parse(localStorage.getItem(key) || "null") || {};
+        return { checked: s.checked || {}, stamps: s.stamps || {} };
+      } catch (e) {
+        return { checked: {}, stamps: {} }; // storage blocked or unreadable: count synced ticks only
+      }
+    }
+
+    // Same merge rule as the guides, per item: the newer change wins, and on a tie ticked wins.
+    function countDone(ids, local, synced) {
+      return ids.filter(function (id) {
+        const s = synced[id];
+        const here = !!local.checked[id], hereTime = local.stamps[id] || 0;
+        if (!s || typeof s.t !== "number" || s.t < hereTime) return here;
+        return s.t > hereTime ? !!s.v : here || !!s.v;
+      }).length;
+    }
+
+    // Deferred scripts have run (or failed) by now.
+    document.addEventListener("DOMContentLoaded", startSync);
   </script>
 </body>
 </html>
