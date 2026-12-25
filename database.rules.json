@@ -150,7 +150,7 @@
         },
         "courses": {
           "$course": {
-            ".validate": "newData.hasChildren() && ($course === 'javascript' || $course === 'python')",
+            ".validate": "newData.hasChildren() && ($course === 'javascript' || $course === 'python' || $course === 'openscad')",
             "lessons": {
               "$lesson": {
                 ".validate": "$lesson.matches(/^[0-9]{1,2}_[0-9]{1,2}$/) && newData.hasChildren(['v', 't'])",
