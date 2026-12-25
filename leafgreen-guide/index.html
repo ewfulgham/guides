@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LeafGreen Guide</title>
+<meta name="description" content="Offline 100% checklist and walkthrough for Pokemon LeafGreen (Nintendo Switch and Switch 2).">
+<meta name="theme-color" content="#0f1f18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LeafGreen Guide">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="bar" id="bar">
+  <div class="bar-row">
+    <a class="back" href="/" aria-label="All guides">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Guides</span>
+    </a>
+    <button class="brand" id="brand" type="button" aria-label="Go to overview">
+      <img class="brand-icon" src="favicon.svg" alt="" width="26" height="26">
+      <span class="brand-name">LeafGreen <b>Guide</b></span>
+    </button>
+    <div class="total" id="total" aria-live="polite">
+      <span class="total-pct" data-pct="all">0%</span>
+      <span class="total-bar"><span data-bar="all"></span></span>
+    </div>
+    <button class="icon-btn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+
+  <!-- Menu: backup file and sync between devices (app.js setUpMenu, sync.js fills #syncBox). -->
+  <div class="menu" id="menu" hidden>
+    <button type="button" class="menu-row" id="exportBtn">Export backup</button>
+    <label class="menu-row" for="importInput">Import backup</label>
+    <input type="file" id="importInput" accept="application/json,.json" class="sr-only">
+    <div class="sync-box" id="syncBox" aria-live="polite"></div>
+  </div>
+
+  <div class="bar-row find-row">
+    <label class="find" for="q">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.3-4.3M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z"/></svg>
+      <input id="q" type="search" placeholder="Search everything" autocomplete="off" enterkeyhint="search" aria-label="Search every section">
+      <button type="button" class="clear" id="clearQ" aria-label="Clear search" hidden>×</button>
+    </label>
+    <button class="filter-btn" id="filterBtn" type="button" aria-expanded="false" aria-controls="filters">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M6 12h12M10 19h4"/></svg>
+      <span>Filter</span>
+      <span class="count-badge" id="filterCount" hidden>0</span>
+    </button>
+  </div>
+
+  <div class="filters" id="filters" hidden>
+    <label class="field">
+      <span class="field-label">Region</span>
+      <select id="regionSel" aria-label="Filter by region"><option value="">All regions</option></select>
+    </label>
+    <div class="field">
+      <span class="field-label" id="kindLabel">Pokemon: how you get them</span>
+      <div class="seg" role="radiogroup" aria-labelledby="kindLabel">
+        <button type="button" role="radio" data-kind="" aria-checked="true">All</button>
+        <button type="button" role="radio" data-kind="wild" aria-checked="false">Wild</button>
+        <button type="button" role="radio" data-kind="evolve" aria-checked="false">Evolve</button>
+        <button type="button" role="radio" data-kind="special" aria-checked="false">Special</button>
+        <button type="button" role="radio" data-kind="trade" aria-checked="false">Trade</button>
+      </div>
+    </div>
+    <label class="toggle">
+      <input type="checkbox" id="remainingChk">
+      <span class="toggle-track" aria-hidden="true"><span class="toggle-knob"></span></span>
+      <span>Remaining only</span>
+    </label>
+    <button type="button" class="text-btn" id="resetFilters">Reset filters</button>
+  </div>
+</header>
+
+<div class="notice" id="storageNotice" hidden role="alert">
+  Progress can't be saved in this browser mode (Private Browsing?). Use <b>Menu, Export backup</b> to keep a copy.
+</div>
+
+<main id="view" tabindex="-1">
+  <p class="loading">Loading the guide…</p>
+</main>
+
+<nav class="tabs" id="tabs" aria-label="Sections"></nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-auth-compat.js"></script>
+<script src="vendor/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="app.js"></script>
+<script src="sync.js"></script>
+</body>
+</html>

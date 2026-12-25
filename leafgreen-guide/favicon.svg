@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0.6" r="0.75">
+      <stop offset="0" stop-color="#1d6b45"/>
+      <stop offset="1" stop-color="#08150f"/>
+    </radialGradient>
+    <linearGradient id="leaf" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#1fae63"/>
+      <stop offset="1" stop-color="#7df0a8"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="13" fill="url(#bg)"/>
+  <path d="M10.5 55.5 18 46" fill="none" stroke="#2fbf72" stroke-width="3" stroke-linecap="round"/>
+  <path d="M14 50C8 27 22 11 52 10 54 38 40 55 20 49.5z" fill="url(#leaf)"/>
+  <path d="M17.5 46.5C24 36 32.5 27 43 20M24.5 36.5l-1-10M31.5 29.5l-.5-10M24.5 37.5l11 1M32 29.5l11 1" fill="none" stroke="#0a3d23" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(45 47)" fill="#ff9fba">
+    <circle cx="0" cy="-4.6" r="3.7"/>
+    <circle cx="0" cy="-4.6" r="3.7" transform="rotate(72)"/>
+    <circle cx="0" cy="-4.6" r="3.7" transform="rotate(144)"/>
+    <circle cx="0" cy="-4.6" r="3.7" transform="rotate(216)"/>
+    <circle cx="0" cy="-4.6" r="3.7" transform="rotate(288)"/>
+    <circle r="2.8" fill="#ffe08a"/>
+  </g>
+</svg>
