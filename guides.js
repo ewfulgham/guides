@@ -2,8 +2,8 @@
 // To add a guide, add one entry here. href is where the guide lives.
 const GUIDES = [
   {
-    title: "Ocarina of Time Remake",
-    blurb: "100% checklist and walkthrough for the Nintendo Switch 2 remake. Works offline.",
+    title: "The Legend of Zelda: Ocarina of Time Switch 2 Edition",
+    blurb: "100% checklist and walkthrough for the Nintendo Switch 2 Edition. Works offline.",
     href: "/oot-guide/",
     icon: "oot-guide/icon-192.png",
     summaryKey: "oot-remake-100-summary", // where the guide saves { done, total, pct }
