@@ -3,7 +3,7 @@
    Caches are shared by every guide on this site, so this worker only ever touches
    caches whose name starts with PREFIX. */
 var PREFIX = 'eow100-';
-var VERSION = 'v1';
+var VERSION = 'v2';
 var CACHE = PREFIX + VERSION;
 var FILES = [
   './',

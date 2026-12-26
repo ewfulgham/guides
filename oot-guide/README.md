@@ -41,7 +41,7 @@ A phone-friendly, offline 100% checklist and walkthrough for **The Legend of Zel
 
 ## Your progress
 - Saved on your phone (localStorage) in this browser/Home Screen app only.
-- **Info → Export file** saves a backup `.json`; **Import file** restores it. If downloads misbehave in Home Screen mode, use **Copy / paste backup** and keep the text in Notes.
+- **Settings → Export file** saves a backup `.json`; **Import file** restores it. If downloads misbehave in Home Screen mode, use **Copy / paste backup** and keep the text in Notes.
 - The Home Screen app and Safari keep **separate** progress on iPhone. Pick one, or move progress across with Export/Import.
 
 ## Updating the guide later
@@ -51,7 +51,7 @@ A phone-friendly, offline 100% checklist and walkthrough for **The Legend of Zel
 
 ## Data notes
 - Each entry has `status` (`verified` = confirmed by 2+ sources, `unverified` = one source), optional `conflict` (where sources disagree) and `src` (source keys, listed under `sources`).
-- **Info → Unverified** and **Where sources disagree** inside the app list them all.
+- **Settings → Unverified** and **Where sources disagree** inside the app list them all.
 - No N64/3DS locations were used to fill gaps.
 
 Unofficial fan project; not affiliated with Nintendo.

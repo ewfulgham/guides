@@ -41,7 +41,7 @@ Keep ids stable. Progress is stored by id, so renaming an id drops its tick. Ids
 - `"count": false` lists an entry without counting it (amiibo outfits, the failed smoothie).
 - `{ "note": true, ... }` is an info line with no checkbox.
 - Chapters can list `gets`, `collect` (ids picked up in that chapter) and `regionLinks: true` (adds buttons that jump to that region's lists).
-- `status`: `verified` means 2+ sources agree, `unverified` means one source. Info in the app lists every unverified entry and every "Sources differ" note.
+- `status`: `verified` means 2+ sources agree, `unverified` means one source. Settings in the app lists every unverified entry and every "Sources differ" note.
 
 All page text from `data.json` is escaped before it reaches the page. Source links must be `https://`.
 

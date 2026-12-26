@@ -332,7 +332,7 @@
       h += '<button type="button" class="card-btn' + (ct.total && ct.done === ct.total ? ' complete' : '') + '" data-tab="' + esc(c.id) + '">' +
         icon(c.icon) + '<span class="card-title">' + esc(c.title) + '</span>' + meter('cat:' + c.id, ct) + '</button>';
     });
-    h += '<button type="button" class="card-btn" data-tab="info">' + icon('info') + '<span class="card-title">Info, backup and sources</span>' +
+    h += '<button type="button" class="card-btn" data-tab="info">' + icon('info') + '<span class="card-title">Settings, backup and sources</span>' +
       '<span class="muted small">Unverified list, settings, backup</span></button></div>';
     return h;
   }
@@ -441,7 +441,7 @@
         (e.conflict ? '<br>' + esc(e.conflict) : '') + '<br><span class="muted">Sources: ' + srcLinks(e.src) + '</span></li>';
     }
     var t = tally(allIds);
-    return '<div class="head"><h1>' + icon('info') + 'Info, backup and sources</h1></div>' +
+    return '<div class="head"><h1>' + icon('info') + 'Settings, backup and sources</h1></div>' +
 
       '<section class="panel"><h2>Settings</h2>' +
       '<div class="setting"><span>Always show spoilers<br><span class="muted small">Otherwise story beats and battle tips stay blurred until tapped.</span></span>' +
@@ -571,7 +571,7 @@
 
   // ---------- chrome: tabs, filters, meters ----------
   function buildTabs() {
-    var tabs = [{ id: 'home', short: 'Home', icon: 'home' }].concat(data.categories).concat([{ id: 'info', short: 'Info', icon: 'info' }]);
+    var tabs = [{ id: 'home', short: 'Home', icon: 'home' }].concat(data.categories).concat([{ id: 'info', short: 'Settings', icon: 'info' }]);
     $('#tabs').innerHTML = tabs.map(function (t) {
       return '<button type="button" class="tab" data-tab="' + esc(t.id) + '">' + icon(t.icon) + esc(t.short) +
         (catIds[t.id] ? '<span class="tab-pct" data-pct="cat:' + esc(t.id) + '"></span>' : '') + '</button>';

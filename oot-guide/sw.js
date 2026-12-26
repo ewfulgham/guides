@@ -1,6 +1,6 @@
 /* Offline support: cache the app shell + data so the guide opens without a connection.
    Bump CACHE when you change any file so phones pick up the new version. */
-var CACHE = 'oot100-v9';
+var CACHE = 'oot100-v10';
 var ASSETS = [
   './',
   'index.html',

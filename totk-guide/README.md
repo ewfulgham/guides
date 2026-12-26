@@ -45,7 +45,7 @@ Keep ids stable. Progress is stored by id, so renaming an id drops its tick. Ids
 - `{ "ref": "<id>" }` shows an entry that lives in another section. It is ticked and counted once.
 - `"count": false` lists an entry without counting it (amiibo fabrics).
 - Chapters can list `gets`, `collect` (ids picked up in that chapter) and `regionLinks: true` (adds buttons that jump to that region's lists).
-- `status`: `verified` means 2+ sources agree, `unverified` means one. Info in the app lists every unverified entry and every "Sources differ" note.
+- `status`: `verified` means 2+ sources agree, `unverified` means one. Settings in the app lists every unverified entry and every "Sources differ" note.
 
 Groups draw their rows only when opened, because some lists are long (900 Koroks, 827 map places).
 

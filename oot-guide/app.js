@@ -294,7 +294,7 @@
         '<span class="cat-icon" aria-hidden="true">' + c.icon + '</span><span class="cat-title">' + esc(c.title) + '</span>' +
         progressHTML('cat:' + c.id, ct) + '</button>';
     });
-    h += '<button type="button" class="cat-card" data-tab="info"><span class="cat-icon" aria-hidden="true">ℹ️</span><span class="cat-title">Info, backup &amp; sources</span><span class="muted small">Unverified list, export/import, settings</span></button>';
+    h += '<button type="button" class="cat-card" data-tab="info"><span class="cat-icon" aria-hidden="true">ℹ️</span><span class="cat-title">Settings, backup &amp; sources</span><span class="muted small">Unverified list, export/import, settings</span></button>';
     h += '</div>';
     return h;
   }
@@ -395,7 +395,7 @@
         (e.conflict ? '<br>' + esc(e.conflict) : '') + '<br><span class="muted">Sources: ' + srcLinks(e.src) + '</span></li>';
     }
     var t = tally(allIds);
-    return '<div class="view-head"><h1><span aria-hidden="true">ℹ️</span>Info, backup &amp; sources</h1></div>' +
+    return '<div class="view-head"><h1><span aria-hidden="true">ℹ️</span>Settings, backup &amp; sources</h1></div>' +
 
       '<section class="card"><h2>Settings</h2>' +
       '<div class="setting"><span>Always show solutions<br><span class="muted small">Otherwise boss & puzzle solutions stay blurred until tapped.</span></span><label class="switch"><input type="checkbox" id="setSpoilers"' + (state.settings.spoilers ? ' checked' : '') + '><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span><span class="visually-hidden">Always show solutions</span></label></div>' +
@@ -528,7 +528,7 @@
 
   // ---------- chrome: tabs, filters, progress ----------
   function buildTabs() {
-    var tabs = [{ id: 'home', short: 'Home', icon: '🏠' }].concat(DATA.categories).concat([{ id: 'info', short: 'Info', icon: 'ℹ️' }]);
+    var tabs = [{ id: 'home', short: 'Home', icon: '🏠' }].concat(DATA.categories).concat([{ id: 'info', short: 'Settings', icon: 'ℹ️' }]);
     $('#tabbar').innerHTML = tabs.map(function (t) {
       return '<button type="button" class="tab" data-tab="' + t.id + '"><span class="t-icon" aria-hidden="true">' + t.icon + '</span>' + esc(t.short) +
         (catIds[t.id] ? '<span class="t-pct" data-progress-pct="cat:' + t.id + '"></span>' : '') + '</button>';

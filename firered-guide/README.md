@@ -42,7 +42,7 @@ Keep ids stable. Progress is stored by id, so renaming an id drops its tick. Ids
 - `"count": false` lists an entry without counting it (Mew, two Trainer Card stars, Celebi in HOME, Game Corner coins).
 - `{ "note": true, ... }` is an info line with no checkbox.
 - Chapters can list `gets`, `collect` (ids picked up in that chapter) and `regionLinks: true` (adds buttons that jump to that region's lists).
-- `status`: `verified` means 2+ sites agree, `unverified` means one site. Info in the app lists every unverified entry and every "Sources differ" note.
+- `status`: `verified` means 2+ sites agree, `unverified` means one site. Settings in the app lists every unverified entry and every "Sources differ" note.
 
 All page text from `data.json` is escaped before it reaches the page. Source links must be `https://`.
 
