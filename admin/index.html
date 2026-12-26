@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guide access</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#18191a">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <!-- The same Firebase files and project as Home and the guides, so Home's sign-in counts here too. -->
+  <script defer src="/oot-guide/vendor/firebase-app-compat.js"></script>
+  <script defer src="/oot-guide/vendor/firebase-auth-compat.js"></script>
+  <script defer src="/oot-guide/vendor/firebase-database-compat.js"></script>
+  <script defer src="/oot-guide/firebase-config.js"></script>
+  <style>
+    /* Same look as Home (index.html). */
+    :root {
+      --bg: #18191a;
+      --card: #222325;
+      --line: rgba(240, 238, 228, 0.22);
+      --text: #f1efe6;
+      --muted: #c4c4c0;
+      --accent: #f4d35e;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 18px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 700px; margin: 0 auto; padding: 1.5rem 1.2rem 4rem; }
+    a { color: var(--accent); }
+    .back { display: inline-block; padding: 0.6rem 0; }
+    h1 { margin: 0; font-size: 2.2rem; }
+    h2 { margin: 0; font-size: 1.3rem; overflow-wrap: anywhere; }
+    p { margin: 0; }
+    .muted { color: var(--muted); font-size: 1rem; }
+    #note { min-height: 1.5rem; margin: 0.5rem 0 1rem; color: var(--muted); }
+    #note.problem { color: #ffb4a2; }
+    ul { display: grid; gap: 1rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+    .card { display: grid; gap: 0.8rem; padding: 1.2rem; border: 2px solid var(--line); border-radius: 12px; background: var(--card); }
+    .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+    .uid { overflow-wrap: anywhere; }
+    .boxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); }
+    .boxes label { display: flex; align-items: center; gap: 0.7rem; min-height: 44px; cursor: pointer; }
+    .boxes input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--accent); }
+    form label { display: grid; gap: 0.25rem; }
+    form input { width: 100%; min-height: 44px; padding: 0 0.7rem; border: 2px solid var(--line); border-radius: 10px; background: var(--bg); color: inherit; font: inherit; }
+    button { flex: none; min-height: 44px; padding: 0 1rem; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
+    button:hover { border-color: var(--accent); }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="/">Game Guides</a>
+    <h1>Guide access</h1>
+    <p id="note" role="status">Loading</p>
+    <div id="panel" hidden>
+      <ul id="people"></ul>
+      <form id="add" class="card">
+        <h2>Add a person</h2>
+        <p class="muted">Create the login in <a href="https://console.firebase.google.com/project/ewfulgham-guides/authentication/users" target="_blank" rel="noopener">Firebase users</a> first, then copy its User UID here.</p>
+        <label>Nickname<input name="nick" maxlength="40" autocomplete="off" required></label>
+        <label>User UID<input name="uid" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
+        <button type="submit">Add</button>
+      </form>
+    </div>
+  </main>
+
+  <script src="/guides.js"></script>
+  <script>
+    // Who sees which guides. Stored in the database as
+    //   access/<account id> = { name: "nickname", guides: { oot: true, ... } }
+    // Home shows a person only the guides ticked here, and the database rules let them sync only
+    // those. The rules also decide who may use this page: only the owner can read or change the list.
+    const note = document.getElementById("note");
+    const panel = document.getElementById("panel");
+    const people = document.getElementById("people");
+    const rows = new Map(); // account id -> { li, boxes: { syncKey: checkbox } }
+    let db, user = null, listRef = null, saved = {};
+
+    function say(text, isProblem) {
+      note.textContent = text;
+      note.classList.toggle("problem", !!isProblem);
+    }
+    function reason(err) { return (err && (err.code || err.message)) || "unknown"; }
+
+    // Save one change. The list redraws from the database, so a refused change goes back to how it was.
+    function save(path, value, done) {
+      say("Saving");
+      return db.ref("access/" + path).set(value).then(function () { say(done); return true; }, function (err) {
+        console.warn("Guide access: not saved", err);
+        draw();
+        say("Not saved (" + reason(err) + ").", true);
+        return false;
+      });
+    }
+
+    // Make the page match the list. Rows are kept, so a tick doesn't lose the keyboard focus.
+    function draw() {
+      rows.forEach(function (row, uid) {
+        if (saved[uid]) return;
+        row.li.remove();
+        rows.delete(uid);
+      });
+      Object.keys(saved).sort(function (a, b) { return saved[a].name.localeCompare(saved[b].name); }).forEach(function (uid) {
+        if (!rows.has(uid)) rows.set(uid, addRow(uid, saved[uid].name));
+        const guides = saved[uid].guides || {};
+        GUIDES.forEach(function (g) { rows.get(uid).boxes[g.syncKey].checked = guides[g.syncKey] === true; });
+      });
+    }
+
+    function addRow(uid, name) {
+      const li = document.createElement("li");
+      li.className = "card";
+      const top = document.createElement("div");
+      top.className = "top";
+      const who = document.createElement("div");
+      const h2 = document.createElement("h2");
+      h2.textContent = name;
+      const id = document.createElement("p");
+      id.className = "muted uid";
+      id.textContent = uid;
+      who.append(h2, id);
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Remove";
+      remove.setAttribute("aria-label", "Remove " + name);
+      remove.addEventListener("click", function () {
+        if (!confirm("Remove " + name + "? They will not see or sync any guide. Their saved ticks and their login stay in Firebase.")) return;
+        save(uid, null, name + " removed.");
+      });
+      top.append(who, remove);
+      const group = document.createElement("div");
+      group.className = "boxes";
+      group.setAttribute("role", "group");
+      group.setAttribute("aria-label", "Guides for " + name);
+      const boxes = {};
+      GUIDES.forEach(function (g) {
+        const label = document.createElement("label");
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.addEventListener("change", function () {
+          save(uid + "/guides/" + g.syncKey, box.checked || null, name + (box.checked ? " can now see " : " no longer sees ") + g.title + ".");
+        });
+        boxes[g.syncKey] = box;
+        label.append(box, g.title);
+        group.append(label);
+      });
+      li.append(top, group);
+      people.append(li);
+      return { li: li, boxes: boxes };
+    }
+
+    document.getElementById("add").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      const f = ev.target;
+      const name = f.elements.nick.value.trim(), uid = f.elements.uid.value.trim();
+      if (!name) return say("Type a nickname.", true);
+      if (!/^[A-Za-z0-9]{20,128}$/.test(uid)) return say("That is not a User UID. Copy it from the Firebase users page.", true);
+      if (uid === user.uid) return say("That is your own account. You already see every guide.", true);
+      if (saved[uid]) return say(saved[uid].name + " already has that User UID.", true);
+      save(uid, { name: name }, name + " added. Now tick the guides.").then(function (ok) {
+        if (!ok) return;
+        f.reset();
+        const row = rows.get(uid);
+        if (row) row.boxes[GUIDES[0].syncKey].focus();
+      });
+    });
+
+    // Deferred scripts have run (or failed) by now.
+    document.addEventListener("DOMContentLoaded", function () {
+      let auth;
+      try {
+        const app = firebase.initializeApp(window.OOT_FIREBASE);
+        auth = firebase.auth(app);
+        db = firebase.database(app);
+      } catch (e) {
+        console.error("Guide access: Firebase did not start", e);
+        return say("Could not load. Check your connection and reload the page.", true);
+      }
+      auth.onAuthStateChanged(function (u) {
+        if (listRef) listRef.off();
+        listRef = null;
+        user = u && !u.isAnonymous ? u : null;
+        panel.hidden = true;
+        saved = {};
+        draw();
+        if (!user) return say("Sign in on the Game Guides page first, then come back here.");
+        say("Loading");
+        listRef = db.ref("access");
+        listRef.on("value", function (snap) {
+          saved = snap.val() || {};
+          draw();
+          if (!panel.hidden) return;
+          panel.hidden = false;
+          say(rows.size ? "Tick the guides each person can see." : "Nobody is on the list yet. Only you can see the guides on Home.");
+        }, function (err) {
+          console.warn("Guide access: list not readable", err);
+          panel.hidden = true;
+          say("No access. Only the site owner can use this page.", true);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
