@@ -33,11 +33,11 @@
       font: 18px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
     }
     main { max-width: 900px; margin: 0 auto; padding: 2.5rem 1.2rem 4rem; }
-    /* Title on the left, sign-in button on the right, email under the button.
+    /* Title on the left, sign-out button on the right, email under the button.
        The email's height is reserved so the cards don't jump when it fills in. */
     header {
       display: grid;
-      grid-template: "title button" auto "who who" minmax(1.5rem, auto) "login login" auto "problem problem" auto / 1fr auto;
+      grid-template: "title button" auto "who who" minmax(1.5rem, auto) "problem problem" auto / 1fr auto;
       align-items: center;
       column-gap: 1rem;
       margin: 0 0 1.5rem;
@@ -45,21 +45,26 @@
     }
     h1 { grid-area: title; font-size: 2.2rem; margin: 0; color: var(--text); }
     .account { display: contents; font-size: 1rem; }
-    .account button { grid-area: button; }
+    .account > button { grid-area: button; }
     .account p { margin: 0; overflow-wrap: anywhere; }
     .account .who { grid-area: who; text-align: right; }
     .account .problem { grid-area: problem; margin-top: 0.5rem; color: #ffb4a2; }
+    .account .quiet { color: inherit; }
     .account button { min-height: 44px; padding: 0 1rem; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
     .account button:hover { border-color: var(--accent); }
     .account button:focus-visible, .account a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-    /* Text links beside the email. The negative margin keeps a big tap area without a taller line. */
-    .account a, .account .link { display: inline-block; min-height: 44px; margin: -10px 0; padding: 10px 0; border: 0; background: none; color: var(--accent); font-weight: 700; line-height: 24px; text-decoration: underline; }
-    .login { grid-area: login; justify-self: end; display: grid; gap: 0.8rem; width: min(22rem, 100%); margin-top: 0.8rem; padding: 1rem; border: 2px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); }
+    /* The Admin link beside the email. The negative margin keeps a big tap area without a taller line. */
+    .account a { display: inline-block; margin: -10px 0; padding: 10px 0; color: var(--accent); font-weight: 700; line-height: 24px; }
+    /* Signed out: only the title and the sign-in form, in the middle. */
+    .login-screen header { display: block; max-width: 22rem; margin: 6vh auto 0; }
+    .login-screen h1 { margin-bottom: 1.2rem; text-align: center; }
+    .login { display: grid; gap: 0.8rem; padding: 1.2rem; border: 2px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); }
     .login label { display: grid; gap: 0.25rem; }
     .login input { width: 100%; min-height: 44px; padding: 0 0.7rem; border: 2px solid var(--line); border-radius: 10px; background: var(--bg); color: inherit; font: inherit; }
     .login input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
-    .login button { grid-area: auto; }
+    .login [type="submit"] { margin-top: 0.4rem; border-color: var(--accent); background: var(--accent); color: var(--bg); }
     .login button:disabled { opacity: 0.6; cursor: default; }
+    .login .or { color: var(--muted); text-align: center; }
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
@@ -88,11 +93,6 @@
     .block h2 { margin: 0; font-size: 1.3rem; }
     .block p { margin: 0; color: var(--muted); flex: 1; }
     .block .go { font-weight: 700; color: var(--block-color, var(--accent)); }
-    /* Signed out, or still checking: blocks are greyed out and don't open. The message stays readable. */
-    .locked .block { cursor: not-allowed; }
-    .locked .block:hover { border-color: var(--line); transform: none; }
-    .locked .block > :not(.go) { filter: grayscale(1); opacity: 0.45; }
-    .locked .block .go { color: var(--text); }
     /* Progress line under each block (read from the guide's own saved summary). */
     .grid li { position: relative; display: flex; flex-direction: column; gap: 0.5rem; }
     .grid li .block { flex: 1; height: auto; }
@@ -121,7 +121,7 @@
     </header>
     <ul class="grid" id="guides"></ul>
     <p class="sr-only" id="moved" role="status"></p>
-    <noscript><p><a href="/oot-guide/">Ocarina of Time Remake: 100% tracker</a></p><p><a href="/eow-guide/">Echoes of Wisdom: 100% tracker</a></p><p><a href="/firered-guide/">Pokemon FireRed: 100% tracker</a></p><p><a href="/botw-guide/">Breath of the Wild: 100% tracker</a></p><p><a href="/totk-guide/">Tears of the Kingdom: 100% tracker</a></p></noscript>
+    <noscript><p>Turn on JavaScript to sign in and open the guides.</p></noscript>
   </main>
 
   <script src="guides.js"></script>
@@ -197,15 +197,16 @@
     let drag = null;       // the card being dragged
 
     // ---------- who sees which guides ----------
-    // The owner sees every guide. Anyone else sees the ones ticked for them on the admin page,
-    // stored at access/<account id>. This only picks the cards: the database rules protect the
+    // Signed out: no cards, only the sign-in form. The owner sees every guide. Anyone else sees
+    // the ones ticked for them on the admin page, stored at access/<account id>. This only picks the cards: the database rules protect the
     // data, and a direct link still opens any guide.
-    // The answer is kept on this device, so hidden cards don't flash up on the next visit.
+    // The answer is kept on this device, so the right cards show at once on the next visit.
     const ACCESS_KEY = "guides-home-access"; // { uid, keys: syncKeys, or null for every guide }
-    let shown = GUIDES;
-    const lastAccess = readAccess();
+    let shown = [];
+    const lastAccess = readAccess(); // only there while signed in
     if (lastAccess) pickGuides(lastAccess.keys);
     applyOrder();
+    document.body.classList.toggle("login-screen", !lastAccess);
 
     function pickGuides(keys) {
       shown = keys ? GUIDES.filter(function (g) { return keys.includes(g.syncKey); }) : GUIDES;
@@ -266,7 +267,7 @@
       const b = document.createElement("button");
       b.type = "button";
       b.className = "move";
-      b.hidden = true; // shown once signed in (setLocked)
+      b.hidden = true; // shown once signed in (openGuides)
       b.title = "Drag to move, or use the arrow keys";
       b.setAttribute("aria-label", "Move " + g.title);
       b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/></svg>';
@@ -388,7 +389,6 @@
       let accessNote = "";   // no guides for this account, or the list could not be read
       let openKeys;          // the guide list on screen: syncKeys, null for every guide, undefined before the first answer
       let owner = false;     // may use the admin page
-      let formOpen = false;
       const form = loginForm();
 
       db.ref(".info/serverTimeOffset").on("value", function (s) { clockSkew = s.val() || 0; });
@@ -405,12 +405,11 @@
         user = u && !u.isAnonymous ? u : null;
         if (!user) {
           storeAccess(null);
-          lockGuides("You have to be signed in");
+          hideGuides();
         } else {
-          formOpen = false;
           const last = readAccess();
           if (last && last.uid === user.uid) openGuides(last.keys);
-          else lockGuides("Checking your guides");
+          else hideGuides(); // until the database says which ones
           accessRef = watchAccess(user.uid);
         }
         drawAccount();
@@ -424,11 +423,9 @@
         sendOrder = null;
       }
 
-      // Every card, greyed out with a reason.
-      function lockGuides(reason) {
-        pickGuides(null);
+      function hideGuides() {
+        pickGuides([]);
         applyOrder();
-        GUIDES.forEach(function (g) { setLocked(g, reason); drawProgress(g, null); });
       }
 
       // The cards this account may open. Progress: this device's numbers first, then the synced ones.
@@ -439,7 +436,10 @@
         stopWatching();
         pickGuides(keys);
         if (!drag) applyOrder();
-        shown.forEach(function (g) { setLocked(g, ""); drawProgress(g, readSummary(g.summaryKey)); });
+        shown.forEach(function (g) {
+          g.li.querySelector(".move").hidden = shown.length < 2; // one card has nowhere to go
+          drawProgress(g, readSummary(g.summaryKey));
+        });
         if (shown.length) refs = shown.map(function (g) { return watch(g, user.uid); }).concat(watchOrder(user.uid));
       }
 
@@ -533,15 +533,15 @@
           onAuthError(err);
         });
       }
-      // Email and password: for accounts made by hand in Firebase. The form is made once, so a redraw keeps what was typed.
+      // Email and password for accounts made by hand in Firebase, or Google. Made once, so a redraw keeps what was typed.
       function loginForm() {
         const f = document.createElement("form");
         f.className = "login";
-        f.id = "login";
         f.innerHTML = '<label>Email<input name="email" type="email" autocomplete="username" required></label>' +
           '<label>Password<input name="password" type="password" autocomplete="current-password" required></label>' +
-          '<button type="submit">Sign in</button>';
-        const go = f.querySelector("button");
+          '<button type="submit">Sign in</button><span class="or">or</span><button type="button">Sign in with Google</button>';
+        const go = f.querySelector('[type="submit"]');
+        f.querySelector('[type="button"]').addEventListener("click", signIn);
         f.addEventListener("submit", function (ev) {
           ev.preventDefault();
           go.disabled = true;
@@ -563,11 +563,10 @@
       }
 
       function drawAccount() {
-        const p = document.createElement("p");
-        p.className = "who";
-        const b = document.createElement("button");
-        b.type = "button";
+        document.body.classList.toggle("login-screen", !user);
         if (user) {
+          const p = document.createElement("p");
+          p.className = "who";
           p.textContent = user.email || user.displayName || "Signed in";
           if (owner) {
             const a = document.createElement("a");
@@ -575,56 +574,29 @@
             a.textContent = "Admin";
             p.append(" · ", a);
           }
+          const b = document.createElement("button");
+          b.type = "button";
           b.textContent = "Sign out";
           b.addEventListener("click", function () { auth.signOut().catch(onAuthError); });
+          box.replaceChildren(b, p);
+        } else if (form.parentNode === box) {
+          while (form.nextSibling) form.nextSibling.remove(); // an old message. The form stays, so typing isn't cut off
         } else {
-          const byEmail = document.createElement("button");
-          byEmail.type = "button";
-          byEmail.className = "link";
-          byEmail.textContent = formOpen ? "Cancel" : "Sign in with email";
-          byEmail.setAttribute("aria-expanded", String(formOpen));
-          byEmail.addEventListener("click", function () {
-            formOpen = !formOpen;
-            problem = "";
-            drawAccount();
-            (formOpen ? form.elements.email : box.querySelector(".link")).focus();
-          });
-          p.append(formOpen ? "" : "One sign-in covers every guide. ", byEmail);
-          b.textContent = "Sign in";
-          b.title = "Sign in with Google";
-          b.addEventListener("click", signIn);
+          box.replaceChildren(form);
         }
-        if (!user && formOpen) box.replaceChildren(p, form); // no Google button here: two "Sign in" buttons are easy to mix up
-        else box.replaceChildren(b, p);
+        const checking = user && openKeys === undefined;
         const note = problem || accessNote || (failed.length ? "Could not read synced progress for " + failed.join(", ") + ". Showing what is saved on this device." : "") ||
-          (orderProblem ? "Card order is saved on this device, but could not sync (" + orderProblem + ")." : "");
+          (orderProblem ? "Card order is saved on this device, but could not sync (" + orderProblem + ")." : "") ||
+          (checking ? "Checking your guides" : "");
         if (note) {
           const n = document.createElement("p");
           n.className = "problem";
+          n.classList.toggle("quiet", note === "Checking your guides");
           n.setAttribute("role", "alert");
           n.textContent = note;
           box.append(n);
         }
       }
-    }
-
-    // Grey out a guide's block and stop it opening, with the reason on the card. No reason: open it.
-    // Without an href the link does nothing. This only locks this page: a direct link or a
-    // Home Screen icon still opens the guide.
-    function setLocked(g, reason) {
-      const a = g.li.querySelector(".block");
-      g.li.classList.toggle("locked", !!reason);
-      if (reason) {
-        a.removeAttribute("href");
-        a.setAttribute("role", "link");
-        a.setAttribute("aria-disabled", "true");
-      } else {
-        a.href = g.href;
-        a.removeAttribute("role");
-        a.removeAttribute("aria-disabled");
-      }
-      g.li.querySelector(".move").hidden = !!reason || shown.length < 2; // one card has nowhere to go
-      a.querySelector(".go").textContent = reason || "Open guide →";
     }
 
     // Ids that count toward 100% in a guide: chapters plus every entry that isn't a note or "count": false.
