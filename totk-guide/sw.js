@@ -3,7 +3,7 @@
    Caches are shared by every guide on this site, so this worker only ever touches
    caches whose name starts with PREFIX. */
 var PREFIX = 'totk100-';
-var VERSION = 'v2';
+var VERSION = 'v3';
 var CACHE = PREFIX + VERSION;
 var FILES = [
   './',

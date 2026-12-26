@@ -93,7 +93,10 @@
     if (status) h += '<p class="sync-note sync-error" role="alert">' + esc(status) + '</p>';
     cardEl.innerHTML = h;
     var b = cardEl.querySelector('#syncIn'); if (b) b.addEventListener('click', signIn);
-    b = cardEl.querySelector('#syncOut'); if (b) b.addEventListener('click', function () { auth.signOut(); });
+    // Then on to the login page. Not when offline: that page needs a connection.
+    b = cardEl.querySelector('#syncOut'); if (b) b.addEventListener('click', function () {
+      auth.signOut().then(function () { if (navigator.onLine) location.href = '/#signed-out'; }).catch(fail);
+    });
   }
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });

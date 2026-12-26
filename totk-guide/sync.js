@@ -107,7 +107,10 @@
     var b = box.querySelector('#syncIn');
     if (b) b.addEventListener('click', signIn);
     b = box.querySelector('#syncOut');
-    if (b) b.addEventListener('click', function () { auth.signOut().catch(onError); });
+    // Then on to the login page. Not when offline: that page needs a connection.
+    if (b) b.addEventListener('click', function () {
+      auth.signOut().then(function () { if (navigator.onLine) location.href = '/#signed-out'; }).catch(onError);
+    });
   }
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });

@@ -203,6 +203,10 @@
     // The answer is kept on this device, so the right cards show at once on the next visit.
     const ACCESS_KEY = "guides-home-access"; // { uid, keys: syncKeys, or null for every guide }
     let shown = [];
+    if (location.hash === "#signed-out") { // signed out inside a guide: no cards, straight to the sign-in form
+      storeAccess(null);
+      history.replaceState(null, "", location.pathname);
+    }
     const lastAccess = readAccess(); // only there while signed in
     if (lastAccess) pickGuides(lastAccess.keys);
     applyOrder();
