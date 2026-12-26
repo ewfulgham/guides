@@ -281,7 +281,7 @@
     var next = walk ? walk.walk.filter(function (ch) { return !isChecked(ch.id); })[0] : null;
     var h = '<section class="hero"><div class="hero-top"><h1>Overall</h1><span class="hero-pct" data-progress-pct="overall">' + pct(t.done, t.total) + '%</span></div>' +
       progressHTML('overall', t) +
-      '<p class="muted small">Every checklist item across all sections, counted once. Built from Switch 2 remake sources only.</p></section>';
+      '<p class="muted small">Every checklist item across all sections, counted once. Built from Switch 2 Edition sources only.</p></section>';
     if (next) {
       var n = walk.walk.indexOf(next) + 1;
       h += '<button type="button" class="next-card" data-goto-chapter="' + esc(next.id) + '"><div class="label">Next in the walkthrough</div>' +
@@ -505,7 +505,7 @@
   }
   function exportFile() {
     var obj = backupObject();
-    var name = 'oot-remake-progress-' + obj.exportedAt.slice(0, 10) + '.json';
+    var name = 'oot-progress-' + obj.exportedAt.slice(0, 10) + '.json';
     var blob = new Blob([JSON.stringify(obj, null, 1)], { type: 'application/json' });
     try {
       var file = new File([blob], name, { type: 'application/json' });

@@ -1,6 +1,6 @@
-# OoT Remake 100% Tracker
+# OoT Switch 2 Edition 100% Tracker
 
-A phone-friendly, offline 100% checklist and walkthrough for **The Legend of Zelda: Ocarina of Time — Nintendo Switch 2 remake (Nov 5 2026)**. Plain HTML/CSS/JS, no build step.
+A phone-friendly, offline 100% checklist and walkthrough for **The Legend of Zelda: Ocarina of Time — Nintendo Switch 2 Edition (Nov 5 2026)**. Plain HTML/CSS/JS, no build step.
 
 ## Files (keep them all in one folder)
 

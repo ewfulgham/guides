@@ -1,9 +1,9 @@
 {
  "meta": {
-  "title": "Ocarina of Time (Switch 2 remake) 100% Tracker",
+  "title": "Ocarina of Time Switch 2 Edition 100% Tracker",
   "version": 1,
   "dataUpdated": "2026-11-28",
-  "note": "Built for the Nov 5 2026 Nintendo Switch 2 remake only. N64/3DS locations were never used to fill gaps."
+  "note": "Built for the Nintendo Switch 2 Edition (Nov 5 2026) only. N64/3DS locations were never used to fill gaps."
  },
  "sources": {
   "respec": {
@@ -2697,7 +2697,7 @@
    "title": "Hearts",
    "short": "Hearts",
    "icon": "❤️",
-   "intro": "36 Pieces of Heart + 8 Heart Containers = 20 hearts. Press A to pick up a piece in the remake.",
+   "intro": "36 Pieces of Heart + 8 Heart Containers = 20 hearts. Press A to pick up a piece in the Switch 2 Edition.",
    "src": [
     "respec",
     "gtmHP",
@@ -4472,7 +4472,7 @@
    "title": "Magic & Great Fairies",
    "short": "Magic",
    "icon": "✨",
-   "intro": "Six fountains. Play Zelda's Lullaby on the Triforce mark, then donate Rupees (new in the remake).",
+   "intro": "Six fountains. Play Zelda's Lullaby on the Triforce mark, then donate Rupees (new in the Switch 2 Edition).",
    "src": [
     "respec",
     "gtmFairies",
@@ -4491,7 +4491,7 @@
        "age": "child",
        "how": "Probably granted with Din's Fire at the summit fountain.",
        "status": "unverified",
-       "conflict": "Only Game8 (via Gamertag) says where the basic Magic Meter comes from in the remake. Respec, VGC and Zelda Wiki don't say.",
+       "conflict": "Only Game8 (via Gamertag) says where the basic Magic Meter comes from in the Switch 2 Edition. Respec, VGC and Zelda Wiki don't say.",
        "src": [
         "gtmFairies"
        ]
@@ -5345,7 +5345,7 @@
        "how": "After Talon is back, beat Malon's obstacle course in under 40 seconds; a cow appears in Link's house.",
        "needs": "Epona",
        "status": "unverified",
-       "conflict": "Only Respec mentions this in the remake.",
+       "conflict": "Only Respec mentions this in the Switch 2 Edition.",
        "src": [
         "respec"
        ]
@@ -5356,7 +5356,7 @@
   },
   {
    "id": "new",
-   "title": "New in the Remake",
+   "title": "New in the Switch 2 Edition",
    "short": "New",
    "icon": "🆕",
    "intro": "Everything the Switch 2 version added, moved or changed that affects 100%.",
@@ -5407,7 +5407,7 @@
       {
        "info": true,
        "name": "Some Gold Skulltulas moved",
-       "how": "Game8 and VGC say several Gold Skulltulas moved, some to new areas, but no source lists which. Use the remake list in this app, not an N64 list. The map shows a per-area Skulltula count.",
+       "how": "Game8 and VGC say several Gold Skulltulas moved, some to new areas, but no source lists which. Use the Switch 2 Edition list in this app, not an N64 list. The map shows a per-area Skulltula count.",
        "src": [
         "vgcGS",
         "gtmGS"

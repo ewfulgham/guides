@@ -1,7 +1,7 @@
 {
   "name": "OoT Guide",
   "short_name": "OoT Guide",
-  "description": "Offline 100% completion checklist and walkthrough for The Legend of Zelda: Ocarina of Time (Nintendo Switch 2 remake).",
+  "description": "Offline 100% completion checklist and walkthrough for The Legend of Zelda: Ocarina of Time (Nintendo Switch 2 Edition).",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
